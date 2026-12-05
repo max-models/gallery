@@ -1,0 +1,72 @@
+{
+  "preset": "full",
+  "wall_seconds": 369.5,
+  "ran_at": "2026-12-04T22:41:36+00:00",
+  "python": "3.13.18",
+  "codes": {
+    "beamtracer": {
+      "version": "0.1.0",
+      "commit": "85a809d"
+    },
+    "freeofcharge": {
+      "version": "0.1.0",
+      "commit": "e73f8b330f"
+    },
+    "matplotlib": {
+      "version": "3.11.2"
+    },
+    "numpy": {
+      "version": "2.5.5"
+    },
+    "picnic": {
+      "version": "0.1",
+      "commit": "1b7c6ea"
+    },
+    "plasma-carafe": {
+      "version": "0.1.0",
+      "commit": "9357414c5e"
+    },
+    "plasma-plots": {
+      "version": "0.3.0",
+      "commit": "b19a58d41e"
+    },
+    "plasmacoll": {
+      "version": "0.6.0",
+      "commit": "7a38b2e"
+    },
+    "simgeometry": {
+      "version": "0.2.1",
+      "commit": "055f934"
+    },
+    "tree-d-3d": {
+      "version": "0.2.0",
+      "commit": "5298118452"
+    }
+  },
+  "profile": [
+    {
+      "region": "iterate",
+      "calls": 4000,
+      "total": 367.1,
+      "mean": 0.09179
+    },
+    {
+      "region": "hybrid step",
+      "calls": 4000,
+      "total": 366.8,
+      "mean": 0.09171
+    },
+    {
+      "region": "Ohm's law",
+      "calls": 4000,
+      "total": 0.2696,
+      "mean": 6.739e-05
+    },
+    {
+      "region": "record data",
+      "calls": 4000,
+      "total": 0.003626,
+      "mean": 9.066e-07
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+category: Plasma instabilities
+kind: verification
+public: true
+codes: [picnic, plasma-plots]
+level: advanced
+docs_preset: full
+runtime: about 7 minutes
+summary: The EMIC, parallel firehose and ion beam instabilities in the hybrid model, against kinetic theory.
+status: >-
+  The growth rates of the EMIC (proton cyclotron), parallel firehose and right-hand resonant
+  ion beam instabilities agree with the kinetic dispersion relation within about 10 %; the two
+  cases below the threshold do not grow. The mirror and the oblique firehose need oblique
+  wavevectors (2D) and are drawn only as the published threshold curves. The left-hand
+  resonant and Bell's non-resonant beam modes, the electron firehose and solar-wind data are not
+  compared.
