@@ -1,6 +1,6 @@
 {
   "source": "max-models/gallery-private",
-  "commit": "79393270774ac200ce4883372cbebe7f83ff94ae",
+  "commit": "66d858c964b00178ba3930f78331d4f5faab0851",
   "studies": [
     "01_exponential_decay",
     "02_einzel_lens_optimisation",
@@ -23,6 +23,7 @@
     "21_two_stream_threshold",
     "22_beam_plasma_regimes",
     "23_diocotron_instability",
-    "24_pic_beam_optics_coupling"
+    "24_pic_beam_optics_coupling",
+    "25_ion_anisotropy_instabilities"
   ]
 }

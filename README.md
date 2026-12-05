@@ -28,6 +28,7 @@ Site: <https://max-models.github.io/gallery/>
 | [Beam–plasma regimes](https://max-models.github.io/gallery/studies/beam-plasma-regimes/) | verification | picnic, plasma-plots |
 | [Diocotron instability](https://max-models.github.io/gallery/studies/diocotron-instability/) | verification | picnic, plasma-plots |
 | [PIC–beam-optics coupling](https://max-models.github.io/gallery/studies/pic-beam-optics-coupling/) | verification | picnic, beamtracer, plasma-plots |
+| [Ion anisotropy instabilities](https://max-models.github.io/gallery/studies/ion-anisotropy-instabilities/) | verification | picnic, plasma-plots |
 
 ## Running a study
 
