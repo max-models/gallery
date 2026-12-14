@@ -1,6 +1,5 @@
 category: Plasma instabilities
 kind: verification
-public: true
 codes: [picnic, plasma-plots]
 level: introductory
 docs_preset: full

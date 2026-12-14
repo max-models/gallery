@@ -46,6 +46,7 @@ from beamtracer.beamline import (
 from plasmacoll import ChargeStateTransitions
 from scipy import constants
 from simgeometry import Cuboid
+from takeout import Placement
 
 #: markers: markers per beamlet; bins: of the footprint at the port.
 PRESETS = {"smoke": {"markers": 10, "bins": 20}, "full": {"markers": 1500, "bins": 50}}
@@ -134,9 +135,12 @@ def simulate(preset: str = "full") -> dict:
     at_port = through.drift_to(PORT)
     neutral = at_port.subset(at_port.state == at_port.states.index("0"))
     along_port = np.sqrt(START**2 - TANGENCY**2)
-    neutrals = neutral.placed(
-        (TANGENCY, -along_port, 0.0), (0.0, 1.0, 0.0), x=PORT
-    ).to_dataset(MASS)
+    placement = Placement(
+        origin=(TANGENCY, -along_port, 0.0),
+        direction=(0.0, 1.0, 0.0),
+        axis_point=PORT,
+    )
+    neutrals = neutral.to_dataset(MASS, placement)
     return {
         "preset": preset,
         "markers": len(beam),
