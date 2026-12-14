@@ -9,7 +9,7 @@ description = "Computational studies with the max-models codes: verification, me
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-  "gallery-tools @ git+https://github.com/spokes3d/gallery-template@devel",
+  "gallery-tools @ git+https://github.com/max-models/gallery-tools@main",
   "beamtracer",
   "carafe",
   "freeofcharge",
