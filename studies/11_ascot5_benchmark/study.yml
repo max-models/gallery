@@ -1,7 +1,6 @@
 # Read by gallery-tools without running the script (see the Adding a study guide).
 category: Tokamak injection
 kind: verification
-public: true
 codes:
 - freeofcharge
 - plasmacoll

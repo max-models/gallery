@@ -1,7 +1,6 @@
 # What the site and the publishing need, read without running the script.
 category: Time integration
 kind: example          # verification, method, example, benchmark or result
-public: true           # goes to the public gallery (a `result` also needs its `preprint`)
 codes: [numpy]         # their versions and commits are recorded with the result
 docs_preset: full      # the preset the page shows
 runtime: well under a second

@@ -38,4 +38,4 @@ uv run python studies/<study>/study.py --preset smoke
 uv run gallery build --cached-only   # the pages of the site, from the cached results
 ```
 
-This repository is generated from a private gallery with `gallery export` ([gallery-template](https://github.com/spokes3d/gallery-template)): changes come in as pull requests from the sync and are not made here by hand.
+Studies are added and changed here directly, in pull requests into `devel`. They follow the layout and rules of [gallery-template](https://github.com/spokes3d/gallery-template): a study is a folder in `studies/` with `study.py`, `study.yml` and its cached `results/`.

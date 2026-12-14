@@ -1,7 +1,6 @@
 # Read by gallery-tools without running the script (see the Adding a study guide).
 category: Design optimisation
 kind: verification
-public: true
 codes:
 - beamtracer
 - plasma-plots
