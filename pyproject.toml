@@ -21,7 +21,7 @@ dependencies = [
   "numpy",
   "opencr",
   "pandas",
-  "plasma-carafe",
+  "fluidplasma",
   "plasma-plots",
   "plasmacoll",
   "pyarrow",
@@ -50,7 +50,7 @@ ini_options.addopts = "-ra"
 beamtracer = { git = "https://github.com/max-models/beamtracer", branch = "devel" }
 freeofcharge = { git = "https://github.com/max-models/freeofcharge", branch = "devel" }
 opencr = { git = "https://github.com/max-models/opencr", branch = "devel" }
-plasma-carafe = { git = "https://github.com/max-models/carafe", branch = "devel" }
+fluidplasma = { git = "https://github.com/max-models/carafe", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 slowcooker = { git = "https://github.com/max-models/slowcooker", branch = "devel" }
 takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
