@@ -19,11 +19,30 @@ low voltage. The minimum, 32 mrad, lies at $j_+/j_\mathrm{CL} \approx 0.22$ for 
 so the optimum voltage rises as $j_+^{2/3}$: 6.6, 10.6 and 16.8 kV. Transmission stays
 above 99 % up to $j_+/j_\mathrm{CL} = 0.36$ and falls to about half at 0.75.
 
-Compared: nothing outside the models. Not compared: a measurement, or a PIC model of the
-sheath.
+With a kinetic plasma the meniscus is free both ways. picnic's example
+`positive_ion_beamlet_rz` computes the plasma in front of the PG with kinetic electrons and
+ions, fed by a pair source at the source's flux and $T_e$, with no plasma boundary: the
+presheath, the sheath and the meniscus form by themselves and the plasma potential floats.
+The PIC reaches 4.5 mm into the gap; from a hand-off plane at 3 mm `BeamOptics` traces the ions
+through the EG and the GG and gives the PIC its potential there, exchanged until it settles
+(`picnic.coupling.BeamOpticsCoupling`). The density is 0.03 of the source's (Debye length
+0.19 mm, mesh 0.05 mm) and the voltages $0.03^{2/3}$ of the source's, which keeps
+$j_+/j_\mathrm{CL}$. At 200 kW the V-curve has its minimum, 64 mrad, between 7 and 10.6 kV,
+twice the 32 mrad of the held boundary: the meniscus retreats into the plasma as the voltage
+rises and over-focuses the beamlet (95, 70, 64, 95, 120 mrad at 5, 7, 10.6, 14 and 18 kV), where
+the held boundary keeps narrowing it. The presheath also draws ions in from the whole cell: the
+PIC extracts more than $j_+$ through the aperture at the higher voltages ($j_\mathrm{ex}/j_\mathrm{CL}$
+= 0.29 against $j_+/j_\mathrm{CL}$ = 0.22 at 10.6 kV). At 10.6 kV the coupled result does not
+depend on the hand-off plane (2.5 to 3.5 mm) or the plasma length in front of the PG (2 to
+8 mm) within 4 mrad; it is converged in the mesh at 3.4 cells per Debye length, and the density
+scale 0.1 gives 63.5 mrad as 0.03 does.
+
+Compared: the held plasma boundary of IBSimu against a kinetic plasma (picnic). Not compared:
+a measurement.
 
 Reference: beamtracer's example `examples/negative_ion_extraction_optics.py` (the beamlet
-set-up) and freeofcharge's `chain.deuterium_source`.
+set-up), picnic's example `positive_ion_beamlet_rz` (the kinetic plasma) and freeofcharge's
+`chain.deuterium_source`.
 """
 
 from __future__ import annotations
@@ -49,7 +68,9 @@ from scipy import constants
 
 #: rf_power: RF powers of the beamlet scans [W]; source_scan: RF powers of the source curve
 #: [W]; perveance: the normalized perveances j+ / j_CL of each scan; cell: mesh spacing [m];
-#: particles: trajectories; iterations: the largest number of Vlasov iterations.
+#: particles: trajectories; iterations: the largest number of Vlasov iterations; coupled: the
+#: kinetic-plasma scan at the middle power (extraction voltages [V], density scale, mesh [m], PIC
+#: steps of each settling and sampling window, exchanges).
 PRESETS = {
     "smoke": {
         "rf_power": [200e3],
@@ -58,6 +79,14 @@ PRESETS = {
         "cell": 0.25e-3,
         "particles": 20,
         "iterations": 3,
+        "coupled": {
+            "voltages": [10.6e3],
+            "scale": 1e-2,
+            "mesh": 0.5e-3,
+            "settle": 800,
+            "sample": 400,
+            "exchanges": 2,
+        },
     },
     "full": {
         "rf_power": [100e3, 200e3, 400e3],
@@ -66,6 +95,14 @@ PRESETS = {
         "cell": 0.05e-3,
         "particles": 300,
         "iterations": 80,
+        "coupled": {
+            "voltages": [5e3, 7e3, 10.6e3, 14e3, 18e3],
+            "scale": 0.03,
+            "mesh": 0.05e-3,
+            "settle": 5200,
+            "sample": 2600,
+            "exchanges": 9,
+        },
     },
 }
 
@@ -189,6 +226,51 @@ def optimum(runs: list) -> tuple[float, float]:
     return float(np.exp(x0)), float(np.polyval((a, b, c), x0))
 
 
+def coupled(source, p: dict) -> list[dict]:
+    """The beamlet with a kinetic plasma at each voltage of the preset's coupled scan.
+
+    picnic's `positive_ion_beamlet_rz`: the same grids, PIC of the plasma fed by a pair
+    source at the source's flux and T_e, coupled to `BeamOptics` from 3 mm on; the density
+    times ``scale``, the voltages times ``scale^(2/3)``.
+    """
+    from picnic.examples import positive_ion_beamlet_rz as beamlet
+
+    assert beamlet.GRIDS == GRIDS and beamlet.GG_SHARE == GG_SHARE
+    c = p["coupled"]
+    j = constants.e * source.positive_flux
+    aperture = np.pi * GRIDS["PG"][0] ** 2
+    runs = []
+    for voltage in c["voltages"]:
+        case = beamlet.BeamletCase(
+            current_density=j,
+            voltage=voltage,
+            scale=c["scale"],
+            electron_temperature=source.electron_temperature,
+            ion_temperature=ION_TEMPERATURE,
+            mesh=c["mesh"],
+            settle_steps=c["settle"],
+            sample_steps=c["sample"],
+            exchanges=c["exchanges"],
+            average=min(4, c["exchanges"]),
+        )
+        run = beamlet.run_coupled(case)
+        extracted = run["mean_current"] / aperture / c["scale"]
+        runs.append(
+            {
+                "extraction_voltage": voltage,
+                "perveance": j / chain.child_langmuir(voltage, GAP, mass=ION_MASS),
+                "extracted_perveance": extracted
+                / chain.child_langmuir(voltage, GAP, mass=ION_MASS),
+                "divergence": run["mean_angle"],
+                "scatter": run["angle_scatter"],
+                "exchanges": run["angle"],
+                "last_change": float(run["change"][-1]),
+                "seconds": run["wall"],
+            }
+        )
+    return runs
+
+
 def simulate(preset: str = "full") -> dict:
     """The source against the RF power, then a perveance scan of the beamlet per power."""
     p = PRESETS[preset]
@@ -223,6 +305,10 @@ def simulate(preset: str = "full") -> dict:
             "current_density": constants.e * np.array([s.positive_flux for s in curve]),
         },
         "scans": scans,
+        "coupled": coupled(
+            chain.deuterium_source(p["rf_power"][len(p["rf_power"]) // 2]), p
+        ),
+        "coupled_power": p["rf_power"][len(p["rf_power"]) // 2],
         "runtime": time.time() - start,
     }
 
@@ -246,6 +332,19 @@ def table(result: dict) -> str:
             f"{scan['minimum_divergence'] * 1e3:.1f} | {best['transmitted']:.1%} | "
             f"{sum(run['converged'] for run in runs)} of {len(runs)} | "
             f"{min(iterations)} to {max(iterations)} |"
+        )
+    lines += [
+        "",
+        f"Kinetic plasma at {result['coupled_power'] / 1e3:.0f} kW (picnic coupled to BeamOptics):",
+        "",
+        "| U_ex (kV) | j+/j_CL | j_ex/j_CL | rms divergence (mrad) | last face change (V) |",
+        "|---|---|---|---|---|",
+    ]
+    for run in result["coupled"]:
+        lines.append(
+            f"| {run['extraction_voltage'] / 1e3:.1f} | {run['perveance']:.2f} | "
+            f"{run['extracted_perveance']:.2f} | {run['divergence'] * 1e3:.1f} ± "
+            f"{run['scatter'] * 1e3:.1f} | {run['last_change']:.2f} |"
         )
     return "\n".join(lines)
 
@@ -298,7 +397,9 @@ def plot(result: dict) -> None:
         "The same divergences against the normalized perveance j₊/j_CL (Child-Langmuir "
         "current of D₂⁺ over the 5 mm PG-EG gap): the three RF powers agree within a few "
         "mrad; the squares mark the optimum of each scan (a parabola through the "
-        "lowest three points)."
+        "lowest three points). Black diamonds: the kinetic plasma with a free meniscus "
+        f"(picnic coupled to BeamOptics) at {result['coupled_power'] / 1e3:.0f} kW, the "
+        "scatter of its last exchanges as error bars."
     )
     with plasma_plots.figure(figsize=(7, 4), caption=caption) as fig:
         ax = fig[0]
@@ -318,6 +419,15 @@ def plot(result: dict) -> None:
                 s=60,
                 color=line.get_color(),
             )
+        kinetic = result["coupled"]
+        ax.errorbar(
+            [run["perveance"] for run in kinetic],
+            [1e3 * run["divergence"] for run in kinetic],
+            yerr=[1e3 * run["scatter"] for run in kinetic],
+            marker="D",
+            color="black",
+            label="kinetic plasma",
+        )
         ax.set_xscale("log")
         ax.set_xlabel("normalized perveance $j_+ / j_\\mathrm{CL}$")
         ax.set_ylabel("rms divergence [mrad]")

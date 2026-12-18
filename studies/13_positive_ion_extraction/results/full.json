@@ -1,16 +1,16 @@
 {
   "preset": "full",
-  "wall_seconds": 229.6,
-  "ran_at": "2026-11-17T05:54:52+00:00",
+  "wall_seconds": 3555.8,
+  "ran_at": "2026-12-18T14:29:04+00:00",
   "python": "3.13.18",
   "codes": {
     "beamtracer": {
       "version": "0.1.0",
-      "commit": "3eb4480bb5"
+      "commit": "da22358"
     },
     "freeofcharge": {
       "version": "0.1.0",
-      "commit": "162e372945"
+      "commit": "abea5b8ce8"
     },
     "matplotlib": {
       "version": "3.11.2"
@@ -19,28 +19,112 @@
       "version": "2.5.5"
     },
     "plasma-plots": {
-      "version": "0.2.5",
-      "commit": "4cbf1f2cdc"
+      "version": "0.3.0",
+      "commit": "3f679873f4"
     },
     "plasmacoll": {
       "version": "0.6.0",
-      "commit": "83cb3380af"
+      "commit": "5809e7a447"
     },
     "simgeometry": {
       "version": "0.2.1",
-      "commit": "f497aa3845"
-    },
-    "slowcooker": {
-      "version": "0.1.0",
-      "commit": "3906dd4692"
+      "commit": "dda0972b1b"
     },
     "tree-d-3d": {
-      "version": "0.1.0",
-      "commit": "c14fbb42a9"
-    },
-    "plasma-carafe": {
-      "version": "0.1.0",
-      "commit": "1e365ba74a"
+      "version": "0.2.0",
+      "commit": "1277926442"
     }
-  }
+  },
+  "profile": [
+    {
+      "region": "iterate",
+      "calls": 351000,
+      "total": 2992.0,
+      "mean": 0.008523
+    },
+    {
+      "region": "push particles",
+      "calls": 351000,
+      "total": 1626.0,
+      "mean": 0.004632
+    },
+    {
+      "region": "Solve potential",
+      "calls": 351000,
+      "total": 780.6,
+      "mean": 0.002224
+    },
+    {
+      "region": "markers pusher",
+      "calls": 438750,
+      "total": 762.3,
+      "mean": 0.001737
+    },
+    {
+      "region": "beamtracer.vlasov_iterate",
+      "calls": 71,
+      "total": 539.4,
+      "mean": 7.597
+    },
+    {
+      "region": "beamtracer.run",
+      "calls": 71,
+      "total": 539.4,
+      "mean": 7.597
+    },
+    {
+      "region": "markers boundary constraints",
+      "calls": 438750,
+      "total": 530.3,
+      "mean": 0.001209
+    },
+    {
+      "region": "beamtracer.trace",
+      "calls": 1072,
+      "total": 501.6,
+      "mean": 0.4679
+    },
+    {
+      "region": "beamtracer.trace_compiled",
+      "calls": 1072,
+      "total": 501.0,
+      "mean": 0.4673
+    },
+    {
+      "region": "update charge density",
+      "calls": 351000,
+      "total": 498.4,
+      "mean": 0.00142
+    },
+    {
+      "region": "cunumpy.kernel.trace_trajectories_2d",
+      "calls": 2741,
+      "total": 496.1,
+      "mean": 0.181
+    },
+    {
+      "region": "patchwork.nodal_poisson_solve_reduced",
+      "calls": 351504,
+      "total": 431.5,
+      "mean": 0.001228
+    },
+    {
+      "region": "cunumpy.kernel.push_boris_rz",
+      "calls": 438750,
+      "total": 360.7,
+      "mean": 0.000822
+    },
+    {
+      "region": "cunumpy.kernel.gather_linear_2d",
+      "calls": 438750,
+      "total": 310.7,
+      "mean": 0.0007082
+    },
+    {
+      "region": "charge density scatter",
+      "calls": 702000,
+      "total": 242.3,
+      "mean": 0.0003452
+    }
+  ]
 }

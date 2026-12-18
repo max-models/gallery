@@ -37,7 +37,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import plasma_plots
 from beamtracer.neutralizer import NeutralizerChannel
-from carafe.cr import deuterium_neutralizer
+from globalplasma.cr import deuterium_neutralizer
 
 #: divergences: rms divergences at the entrance [rad]; channel: options of the traced
 #: channel (particles, mesh cell [m], time step per cell, fixed-point tolerance and
