@@ -1,7 +1,7 @@
 name: Docs
 
 # The site, built from the cached results (no simulation runs), with the shared workflow of
-# max-models/starlight-theme; deployed to GitHub Pages from devel.
+# max-models/maxpages; deployed to GitHub Pages from devel.
 
 on:
   push:
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   docs:
-    uses: max-models/starlight-theme/.github/workflows/docs.yml@v0
+    uses: max-models/maxpages/.github/workflows/docs.yml@v0
     with:
       node-version: "24"
       notebooks: false

@@ -1,6 +1,6 @@
 // @ts-check
 // The gallery site at https://max-models.github.io/gallery/.
-import { defineDocs } from '@max-models/starlight-theme';
+import { defineDocs } from '@max-models/maxpages';
 
 export default defineDocs({
 	repo: "gallery",
