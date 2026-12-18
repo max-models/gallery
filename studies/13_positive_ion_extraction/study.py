@@ -19,11 +19,30 @@ low voltage. The minimum, 32 mrad, lies at $j_+/j_\mathrm{CL} \approx 0.22$ for 
 so the optimum voltage rises as $j_+^{2/3}$: 6.6, 10.6 and 16.8 kV. Transmission stays
 above 99 % up to $j_+/j_\mathrm{CL} = 0.36$ and falls to about half at 0.75.
 
-Compared: nothing outside the models. Not compared: a measurement, or a PIC model of the
-sheath.
+With a kinetic plasma the meniscus is free both ways. picnic's example
+`positive_ion_beamlet_rz` computes the plasma in front of the PG with kinetic electrons and
+ions, fed by a pair source at the source's flux and $T_e$, with no plasma boundary: the
+presheath, the sheath and the meniscus form by themselves and the plasma potential floats.
+The PIC reaches 4.5 mm into the gap; from a hand-off plane at 3 mm `BeamOptics` traces the ions
+through the EG and the GG and gives the PIC its potential there, exchanged until it settles
+(`picnic.coupling.BeamOpticsCoupling`). The density is 0.03 of the source's (Debye length
+0.19 mm, mesh 0.05 mm) and the voltages $0.03^{2/3}$ of the source's, which keeps
+$j_+/j_\mathrm{CL}$. At 200 kW the V-curve has its minimum, 64 mrad, between 7 and 10.6 kV,
+twice the 32 mrad of the held boundary: the meniscus retreats into the plasma as the voltage
+rises and over-focuses the beamlet (95, 70, 64, 95, 120 mrad at 5, 7, 10.6, 14 and 18 kV), where
+the held boundary keeps narrowing it. The presheath also draws ions in from the whole cell: the
+PIC extracts more than $j_+$ through the aperture at the higher voltages ($j_\mathrm{ex}/j_\mathrm{CL}$
+= 0.29 against $j_+/j_\mathrm{CL}$ = 0.22 at 10.6 kV). At 10.6 kV the coupled result does not
+depend on the hand-off plane (2.5 to 3.5 mm) or the plasma length in front of the PG (2 to
+8 mm) within 4 mrad; it is converged in the mesh at 3.4 cells per Debye length, and the density
+scale 0.1 gives 63.5 mrad as 0.03 does.
+
+Compared: the held plasma boundary of IBSimu against a kinetic plasma (picnic). Not compared:
+a measurement.
 
 Reference: beamtracer's example `examples/negative_ion_extraction_optics.py` (the beamlet
-set-up) and freeofcharge's `chain.deuterium_source`.
+set-up), picnic's example `positive_ion_beamlet_rz` (the kinetic plasma) and freeofcharge's
+`chain.deuterium_source`.
 """
 
 from __future__ import annotations

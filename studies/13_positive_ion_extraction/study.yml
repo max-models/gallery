@@ -5,15 +5,18 @@ codes:
 - freeofcharge
 - plasma-carafe
 - beamtracer
+- picnic
 - plasma-plots
 level: advanced
 summary: >-
   The plasma of a deuterium RF source feeds a self-consistent positive-ion beamlet with a
-  Boltzmann-electron meniscus, giving its perveance V-curve at three RF powers.
+  Boltzmann-electron meniscus, giving its perveance V-curve at three RF powers, and with a
+  kinetic plasma and a free meniscus (picnic coupled to beamtracer) at one.
 docs_preset: full
 runtime: >-
-  about 4 minutes with OMP_NUM_THREADS=1 (21 solves of 7 to 25 s on a 0.05 mm mesh); the smoke
-  preset a few seconds
+  about an hour with OMP_NUM_THREADS=1: 4 minutes for the 21 Boltzmann-electron solves (7 to 25 s
+  on a 0.05 mm mesh) and 10 to 14 minutes for each of the five kinetic-plasma runs; the smoke
+  preset about a minute
 status: >-
   An example, not a design or a verification: the source rates and the geometry are
   illustrative and nothing is compared with a measurement. The plasma boundary is held at the
@@ -23,5 +26,10 @@ status: >-
   steady solution of this model, which has no presheath. Halving the mesh from 0.1 to 0.05 mm
   changes the divergence by up to about 10 %; the page uses 0.05 mm (the Debye length is about
   0.05 mm). Two solves at 200 kW end in limit cycles of a few volts (marked); their divergence
-  matches the other powers within 0.2 mrad. The ions are D2+ only, with no D+ or D3+, and there
-  is no downstream acceleration.
+  matches the other powers within 0.2 mrad. The kinetic-plasma curve (picnic coupled to
+  BeamOptics, one RF power) lets the meniscus retreat: its minimum is 64 mrad, twice the held
+  boundary's. It runs at 0.03 of the source's density with the voltages scaled to keep the
+  perveance, so T_e / e U_ex is about ten times the source's; at 10.6 kV the scale 0.1 gives the
+  same divergence (63.5 mrad), and the result does not depend on the hand-off plane, the plasma
+  length or the mesh within 4 mrad. The ions are D2+ only, with no D+ or D3+, and there is no
+  downstream acceleration.
