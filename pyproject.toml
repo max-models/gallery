@@ -28,7 +28,7 @@ dependencies = [
   "scipy",
   "simgeometry",
   "slowcooker; python_version>='3.12'",
-  "takeout",
+  "plasma-data",
   "tree-d-3d",
   "xarray",
 ]
@@ -53,5 +53,5 @@ opencr = { git = "https://github.com/max-models/opencr", branch = "devel" }
 fluidplasma = { git = "https://github.com/max-models/carafe", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 slowcooker = { git = "https://github.com/max-models/slowcooker", branch = "devel" }
-takeout = { git = "https://github.com/max-models/takeout", branch = "devel" }
+plasma-data = { git = "https://github.com/max-models/plasma-data", branch = "devel" }
 tree-d-3d = { git = "https://github.com/max-models/tree-d-3d", branch = "devel" }
