@@ -46,7 +46,7 @@ from beamtracer.beamline import (
 from plasmacoll import ChargeStateTransitions
 from scipy import constants
 from simgeometry import Cuboid
-from takeout import Placement
+from plasma_data import Placement
 
 #: markers: markers per beamlet; bins: of the footprint at the port.
 PRESETS = {"smoke": {"markers": 10, "bins": 20}, "full": {"markers": 1500, "bins": 50}}
