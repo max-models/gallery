@@ -80,20 +80,18 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
     from picnic import Simulation
     from picnic.models.vlasov_poisson import VlasovPoisson
     from picnic.parameters import (
-        FieldBCs,
-        FieldBoundaryCondition,
         GridParams,
         OutputParams,
-        ParticleBCs,
-        ParticleBoundaryCondition,
         SolverOptions,
         SolverParams,
         VlasovPoissonConfig,
     )
     from picnic.particles.element import Element
-    from picnic.particles.sampling import quiet_start
-    from picnic.post_processing import InstabilityMonitor, instability_report
-    from picnic.post_processing.instabilities import COUPLED
+    from picnic.post_processing import InstabilityMonitor
+    from plasma_data.analysis.instabilities import COUPLED, instability_report
+    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.loading import InitialLoading
+    from plasma_params.rng import RandomParams
 
     omega_pe = np.sqrt(DENSITY * c.e**2 / (c.epsilon_0 * c.m_e))
     k_max, root = maximum_growth(lambda k: theory(case["species"], k), (0.05, 3.0))
@@ -101,28 +99,38 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
     if time is None:  # about 12 e-foldings of the fastest mode, then saturation
         time = 20.0 / root.imag
     dt = min(0.1, 0.05 / root.imag)
-    periodic_field = FieldBoundaryCondition.periodic()
-    periodic = ParticleBoundaryCondition("periodic")
-    species = {}
-    for i, (n, q, m, _, _) in enumerate(case["species"]):
-        species[f"s{i}"] = Element(
-            "e-" if q < 0 else "H+",
-            name=f"s{i}",
-            mass=m * c.m_e,
-            injection_method="manual",
-            macroparticle_weight=n * DENSITY * length / markers,
-        )
     config = VlasovPoissonConfig(
         grid=GridParams(
-            ndim=1, num_gridpoints=cells, upper_bound=length, domain_decomposition=False
+            ndim=1,
+            nvel=1,
+            num_gridpoints=cells,
+            upper_bound=length,
+            domain_decomposition=False,
         ),
-        bcs_field=FieldBCs(x_lower=periodic_field, x_upper=periodic_field),
-        bcs_particles=ParticleBCs(x_lower=periodic, x_upper=periodic),
+        bcs_field=FieldBCs(x=Periodic()),
+        bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
         solver=SolverParams(
             options=SolverOptions(type="spectral"), neutralize_charge_density=True
         ),
-        species=species,
+        species=[
+            Element(
+                "e-" if q < 0 else "H+",
+                name=f"s{i}",
+                mass=m * c.m_e,
+                number_density=n * DENSITY,
+                temperature=f"{m * c.m_e * (vt * SPEED) ** 2} J",
+                macroparticle_weight=n * DENSITY * length / markers,
+                loading=InitialLoading(
+                    drift=(u * SPEED,),
+                    quiet=True,
+                    velocity_bases=(3 + 2 * i,),
+                    jitter=1e-6,
+                ),
+            )
+            for i, (n, q, m, vt, u) in enumerate(case["species"])
+        ],
         dt=dt / omega_pe,
+        random=RandomParams(seed=seed),
     )
     steps = int(np.ceil(time / dt))
     sim = Simulation(
@@ -130,13 +138,6 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
         t_end=steps * dt / omega_pe,
         output=OutputParams(every=10**9),
     )
-    rng = np.random.default_rng(seed)
-    for i, (_, _, _, vt, u) in enumerate(case["species"]):
-        x, v = quiet_start(markers, [0.0], [length], 1, velocity_bases=(3 + 2 * i,))
-        x = (x + 1e-6 * length * rng.standard_normal(x.shape)) % length
-        sim.model.set_species_markers(f"s{i}", x, SPEED * (u + vt * v))
-    sim.model.fields.deposit()
-    sim.model.fields.solve()
     monitor = InstabilityMonitor(samples=4000)
     monitor.record(sim.model)
     sim.add_callback(monitor, every=max(1, steps // 400))
@@ -154,6 +155,7 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
         if mode.axis == "x" and mode.mode <= MODES:
             rates[mode.mode - 1] = mode.growth_rate / omega_pe
             coupled[mode.mode - 1] = mode.name == COUPLED
+    rng = np.random.default_rng(seed)
     phase_space = []
     for i in range(len(case["species"])):
         collection = sim.model.species_registry.get(f"s{i}")

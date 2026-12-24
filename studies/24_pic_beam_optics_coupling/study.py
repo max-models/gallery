@@ -102,6 +102,7 @@ def run_coupled(case) -> dict:
         record["ions"].append(species_density(model, "ions").copy())
         record["electrons"].append(species_density(model, "electrons").copy())
 
+    sim.model.species_registry.get("ions").markers.track_ids()  # to join the paths
     sim.add_callback(snapshot, every=TRACE_EVERY)
     coupling = BeamOpticsCoupling(
         sim,

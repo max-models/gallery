@@ -82,46 +82,55 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
     from picnic import Simulation
     from picnic.models.vlasov_poisson import VlasovPoisson
     from picnic.parameters import (
-        FieldBCs,
-        FieldBoundaryCondition,
         GridParams,
         OutputParams,
-        ParticleBCs,
-        ParticleBoundaryCondition,
         SolverOptions,
         SolverParams,
         VlasovPoissonConfig,
     )
     from picnic.particles.element import Element
-    from picnic.particles.sampling import quiet_start
-    from picnic.post_processing import InstabilityMonitor, instability_report
+    from picnic.post_processing import InstabilityMonitor
+    from plasma_data.analysis.instabilities import instability_report
+    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.loading import InitialLoading
+    from plasma_params.rng import RandomParams
 
     k_max, root = fastest(spread)
     length = 3 * 2 * np.pi / k_max * SPEED / OMEGA_PE
     time = 20.0 / root.imag if time is None else time
     dt = 0.1
-    periodic_field = FieldBoundaryCondition.periodic()
-    periodic = ParticleBoundaryCondition("periodic")
     populations = {"plasma": (1 - BEAM, 0.0, BULK), "beam": (BEAM, 1.0, spread)}
     config = VlasovPoissonConfig(
         grid=GridParams(
-            ndim=1, num_gridpoints=cells, upper_bound=length, domain_decomposition=False
+            ndim=1,
+            nvel=1,
+            num_gridpoints=cells,
+            upper_bound=length,
+            domain_decomposition=False,
         ),
-        bcs_field=FieldBCs(x_lower=periodic_field, x_upper=periodic_field),
-        bcs_particles=ParticleBCs(x_lower=periodic, x_upper=periodic),
+        bcs_field=FieldBCs(x=Periodic()),
+        bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
         solver=SolverParams(
             options=SolverOptions(type="spectral"), neutralize_charge_density=True
         ),
-        species={
-            name: Element(
+        species=[
+            Element(
                 "e-",
                 name=name,
-                injection_method="manual",
+                number_density=n * DENSITY,
+                temperature=f"{c.m_e * (width * SPEED) ** 2} J",
                 macroparticle_weight=n * DENSITY * length / markers,
+                loading=InitialLoading(
+                    drift=(mean * SPEED,),
+                    quiet=True,
+                    velocity_bases=(3 + 2 * i,),
+                    jitter=1e-6,
+                ),
             )
-            for name, (n, _, _) in populations.items()
-        },
+            for i, (name, (n, mean, width)) in enumerate(populations.items())
+        ],
         dt=dt / OMEGA_PE,
+        random=RandomParams(seed=seed),
     )
     steps = int(np.ceil(time / dt))
     sim = Simulation(
@@ -129,13 +138,6 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
         t_end=steps * dt / OMEGA_PE,
         output=OutputParams(every=10**9),
     )
-    rng = np.random.default_rng(seed)
-    for i, (name, (_, mean, width)) in enumerate(populations.items()):
-        x, v = quiet_start(markers, [0.0], [length], 1, velocity_bases=(3 + 2 * i,))
-        x = (x + 1e-6 * length * rng.standard_normal(x.shape)) % length
-        sim.model.set_species_markers(name, x, SPEED * (mean + width * v))
-    sim.model.fields.deposit()
-    sim.model.fields.solve()
     monitor = InstabilityMonitor(samples=4000)
     monitor.record(sim.model)
     sim.add_callback(monitor, every=max(1, steps // 400))
