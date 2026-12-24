@@ -1,16 +1,16 @@
 {
   "preset": "full",
-  "wall_seconds": 210.9,
-  "ran_at": "2026-11-25T04:36:50+00:00",
+  "wall_seconds": 271.8,
+  "ran_at": "2026-12-24T19:06:56+00:00",
   "python": "3.13.18",
   "codes": {
     "beamtracer": {
       "version": "0.1.0",
-      "commit": "3eb4480bb5"
+      "commit": "a81608b8bd"
     },
     "freeofcharge": {
       "version": "0.1.0",
-      "commit": "162e372945"
+      "commit": "c272ed3589"
     },
     "matplotlib": {
       "version": "3.11.2"
@@ -20,27 +20,115 @@
     },
     "picnic": {
       "version": "0.1",
-      "commit": "0f143a5"
+      "commit": "7dcbc965"
     },
     "plasma-plots": {
-      "version": "0.3.0",
-      "commit": "c5e9de793d"
+      "version": "0.4.1",
+      "commit": "c4bd6be01d"
     },
     "plasmacoll": {
       "version": "0.6.0",
-      "commit": "46bb014e16"
+      "commit": "818ed43839"
     },
     "simgeometry": {
       "version": "0.2.1",
-      "commit": "cfd4b5e27b"
+      "commit": "46501f0c84"
     },
     "tree-d-3d": {
-      "version": "0.1.0",
-      "commit": "c14fbb42a9"
-    },
-    "plasma-carafe": {
-      "version": "0.1.0",
-      "commit": "1e365ba74a"
+      "version": "0.2.0",
+      "commit": "cb9257ae73"
     }
-  }
+  },
+  "profile": [
+    {
+      "region": "iterate",
+      "calls": 9079,
+      "total": 43.34,
+      "mean": 0.004774
+    },
+    {
+      "region": "mpifield.Field.scatter",
+      "calls": 23506,
+      "total": 26.5,
+      "mean": 0.001127
+    },
+    {
+      "region": "push particles",
+      "calls": 9079,
+      "total": 24.1,
+      "mean": 0.002654
+    },
+    {
+      "region": "update charge density",
+      "calls": 9079,
+      "total": 16.15,
+      "mean": 0.001778
+    },
+    {
+      "region": "markers pusher",
+      "calls": 18158,
+      "total": 14.77,
+      "mean": 0.0008132
+    },
+    {
+      "region": "mpifield.Field.deposit_density",
+      "calls": 5328,
+      "total": 14.49,
+      "mean": 0.00272
+    },
+    {
+      "region": "cunumpy.kernel.push_fields_1d",
+      "calls": 18158,
+      "total": 14.0,
+      "mean": 0.0007709
+    },
+    {
+      "region": "charge density scatter",
+      "calls": 18178,
+      "total": 13.96,
+      "mean": 0.0007678
+    },
+    {
+      "region": "cunumpy.kernel.scatter_linear_1d",
+      "calls": 15984,
+      "total": 11.84,
+      "mean": 0.0007408
+    },
+    {
+      "region": "cunumpy.kernel.gather_linear_1d",
+      "calls": 5328,
+      "total": 5.074,
+      "mean": 0.0009524
+    },
+    {
+      "region": "cunumpy.kernel.killed_rows",
+      "calls": 18158,
+      "total": 3.027,
+      "mean": 0.0001667
+    },
+    {
+      "region": "mpiparticles.sort_by_key",
+      "calls": 912,
+      "total": 2.984,
+      "mean": 0.003272
+    },
+    {
+      "region": "Solve potential",
+      "calls": 9079,
+      "total": 2.557,
+      "mean": 0.0002817
+    },
+    {
+      "region": "cunumpy.kernel.gather_row",
+      "calls": 3648,
+      "total": 2.185,
+      "mean": 0.0005989
+    },
+    {
+      "region": "patchwork.nodal_poisson_solve_reduced",
+      "calls": 9089,
+      "total": 1.22,
+      "mean": 0.0001342
+    }
+  ]
 }

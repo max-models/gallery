@@ -9,7 +9,7 @@ The study runs picnic's `VlasovPoisson` in 1D3V in the frame of the electrons, w
 electric field: Maxwellian electrons gyrate in $B_z = 10$ mT and the ions stream past at
 $-v_d$, with $n = 10^{17}$ m$^{-3}$, $T_e = 10$ eV, $T_i = T_e/50$, $E = 20$ kV/m and a reduced
 ion mass $m_i = 100\,m_e$. The periodic box is one resonant wavelength $2\pi v_d/\Omega_{ce}$
-long, so every box mode $m$ is a resonance. The modes grow from the marker noise; picnic's
+long, so every box mode $m$ is a resonance. The modes grow from the marker noise; plasma-data's
 `instability_report` fits each mode's growth rate without a hand-picked window and names the
 fastest. They are compared with the ECDI root of the kinetic dispersion relation with the
 Bessel sum over the cyclotron harmonics (`electron_cyclotron_drift` in plasma-plots).

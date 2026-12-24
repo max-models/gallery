@@ -9,7 +9,7 @@ the two beams have merged into a single flat-topped distribution, and the plasma
 The study runs picnic's 1D `VlasovPoisson` with two Maxwellian electron beams at
 $\pm 10^6$ m/s over a neutralizing background, at five thermal speeds from $0.05\,u$ to
 $0.85\,u$, each in a periodic box that holds the fastest mode three times (the last, stable
-case in a box for $k u = 0.5\,\omega_{pe}$). The modes grow from the marker noise; picnic's
+case in a box for $k u = 0.5\,\omega_{pe}$). The modes grow from the marker noise; plasma-data's
 `instability_report` fits each mode's growth rate without a hand-picked window and names the
 fastest. The growth rate of the theory's fastest mode is compared with the purely growing root
 of the kinetic dispersion relation of the two beams (`two_stream` in plasma-plots).

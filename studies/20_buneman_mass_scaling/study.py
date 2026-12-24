@@ -11,7 +11,7 @@ it.
 The study runs picnic's 1D `VlasovPoisson` with electrons drifting at $u = 10^6$ m/s (thermal
 spread $0.05\,u$) through ions at rest, for $m_i/m_e$ = 25, 100, 400 and 1836 (hydrogen), in a
 periodic box that holds the fastest mode three times. The modes grow from the marker noise;
-picnic's `instability_report` fits each mode's growth rate without a hand-picked window and
+plasma-data's `instability_report` fits each mode's growth rate without a hand-picked window and
 names the fastest. The growth rate of the fastest mode is compared with the cold quartic
 (`beam_plasma_cold` in plasma-plots) and with its asymptotic cube-root law.
 

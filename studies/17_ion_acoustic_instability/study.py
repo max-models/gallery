@@ -11,7 +11,7 @@ The study runs picnic's 1D `VlasovPoisson` with drifting Maxwellian electrons an
 drifting at $v_{te}$, and a case below threshold, in a periodic box that holds the fastest mode three times, with $2^{18}$
 markers per species. The modes grow from the marker noise; the potential is averaged over
 $40/\omega_{pe}$ to take out the electrons' Langmuir noise, far faster than the ion waves,
-and picnic's `instability_report` fits every mode's growth rate without a hand-picked window
+and plasma-data's `instability_report` fits every mode's growth rate without a hand-picked window
 and names the fastest. Speeds are in units of the electron thermal speed
 $v_{te}$, wavenumbers in $1/\lambda_{De}$, times in $1/\omega_{pe}$.
 

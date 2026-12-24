@@ -12,7 +12,7 @@ the two was worked out by O'Neil and Malmberg.
 The study runs picnic's 1D `VlasovPoisson` with a beam of 5 % of the electrons at
 $u = 10^6$ m/s through a cool plasma (thermal speed $0.05\,u$, neutralizing background), at
 five beam spreads from $0.02\,u$ to $0.45\,u$, each in a periodic box that holds the fastest
-mode three times. The modes grow from the marker noise; picnic's `instability_report` fits
+mode three times. The modes grow from the marker noise; plasma-data's `instability_report` fits
 each mode's growth rate without a hand-picked window and names the fastest. The growth rate of
 the theory's fastest mode is compared with the most unstable root of the kinetic dielectric
 of the two drifting Maxwellians (`electrostatic_growth` in plasma-plots) and with the cold

@@ -7,7 +7,7 @@ two cold electron beams (two-stream), the same beams warm, a weak cold beam in a
 through ions (Buneman, $m_i/m_e = 100$). Every species is a drifting Maxwellian loaded with a
 quiet start, and the modes grow from the marker noise, not from a seed.
 
-The growth rate of every mode is found without a hand-picked window by picnic's
+The growth rate of every mode is found without a hand-picked window by plasma-data's
 `instability_report`, which also names the fastest mode and marks the modes driven by two
 growing ones (nonlinear coupling, at the sum of their growth rates); the linear modes are
 compared with the most unstable root of the electrostatic dielectric of the same drifting
