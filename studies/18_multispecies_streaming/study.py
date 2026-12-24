@@ -258,8 +258,9 @@ def plot(result: dict) -> None:
         figsize=(6, 2.6 * rows),
         caption="Growth rate against wavenumber: picnic's box modes (filled) on the "
         "most unstable root of the kinetic dielectric of the same drifting Maxwellians "
-        "(line); for the ion–ion acoustic case with the control variate, and as crosses the "
-        "modes found with the same markers depositing all of f. Hollow: modes driven by two growing modes (nonlinear coupling, at the "
+        "(line); for the ion–ion acoustic case with the control variate; the "
+        "modes that the same markers find depositing all of f would be crosses, and with "
+        "2¹⁵ markers per species there are none. Hollow: modes driven by two growing modes (nonlinear coupling, at the "
         "sum of their rates), which linear theory calls stable.",
     ) as fig:
         for i, name in enumerate(names):
