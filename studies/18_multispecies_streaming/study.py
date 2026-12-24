@@ -14,7 +14,8 @@ The ion–ion acoustic wave is slow, and it grows out of the noise of the hot el
 hides it. So this case is run twice, from the same markers with a density perturbation of
 $10^{-3}$ of the ions: once depositing all of $f$, and once with a control variate, where every
 marker deposits only its part of $f - f_0$, the difference to the unperturbed Maxwellian of its
-species. The second table repeats both with fewer and more markers.
+species. The second table repeats both with fewer and more markers. The start is quiet and
+without random numbers, so each row is one realisation and shows no scatter.
 
 In the other two cases the modes grow from the marker noise. `instability_report` (plasma-data)
 fits every mode without a hand-picked window, names the fastest and marks the modes driven by
@@ -28,6 +29,7 @@ frequencies, the saturation, and the real mass ratio of hydrogen.
 """
 
 import argparse
+from functools import cache
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -95,6 +97,12 @@ def theory(species: list, k: np.ndarray) -> np.ndarray:
     return electrostatic_growth(np.asarray(k, dtype=float), maxwellians)
 
 
+@cache
+def fastest_mode(species: tuple) -> tuple[float, complex]:
+    """The wavenumber and the root of the fastest-growing mode."""
+    return maximum_growth(lambda k: theory(list(species), k), (0.05, 3.0))
+
+
 def run(
     case: dict,
     markers: int,
@@ -122,7 +130,7 @@ def run(
     from plasma_params.rng import RandomParams
 
     omega_pe = np.sqrt(DENSITY * c.e**2 / (c.epsilon_0 * c.m_e))
-    k_max, root = maximum_growth(lambda k: theory(case["species"], k), (0.05, 3.0))
+    k_max, root = fastest_mode(tuple(case["species"]))
     length = case["at"] * 2 * np.pi / k_max * SPEED / omega_pe
     if time is None:  # about 12 e-foldings of the fastest mode, then saturation
         time = case.get("growths", 20.0) / root.imag
@@ -252,16 +260,21 @@ def plot(result: dict) -> None:
     """γ(k) against theory, the fastest mode's history and the final phase space."""
     names = list(result)
     cols, rows = 1, len(names)  # one column: panels stacked, readable on a phone
+    crosses = [
+        np.isfinite(r["full f"]["rates"]) for r in result.values() if "full f" in r
+    ]
+    full_f = "find the crosses" if np.any(crosses) else "find no mode there"
     with plasma_plots.figure(
         rows,
         cols,
         figsize=(6, 2.6 * rows),
         caption="Growth rate against wavenumber: picnic's box modes (filled) on the "
         "most unstable root of the kinetic dielectric of the same drifting Maxwellians "
-        "(line); for the ion–ion acoustic case with the control variate; the "
-        "modes that the same markers find depositing all of f would be crosses, and with "
-        "2¹⁵ markers per species there are none. Hollow: modes driven by two growing modes (nonlinear coupling, at the "
-        "sum of their rates), which linear theory calls stable.",
+        "(line). The ion–ion acoustic case is the one with the control variate; the same "
+        f"markers depositing all of f {full_f}. Its "
+        "filled mode far above the line starts at the linear rate and is then driven by "
+        "the larger modes. Hollow: modes driven by two growing modes (nonlinear coupling, "
+        "at the sum of their rates), which linear theory calls stable.",
     ) as fig:
         for i, name in enumerate(names):
             r, ax = result[name], fig[i]
@@ -273,6 +286,8 @@ def plot(result: dict) -> None:
             if "full f" in r:
                 other = np.where(r["full f"]["coupled"], np.nan, r["full f"]["rates"])
                 ax.plot(r["k"], other, "x", ms=6, color="C1", label="all of f")
+                if np.isfinite(other).any():
+                    ax.legend(fontsize=8)
             ax.plot(r["k"], linear, "o", ms=5, color="C0", label="picnic")
             ax.plot(r["k"], driven, "o", ms=5, mfc="none", color="C0", label="coupled")
             ax.set_title(name)
@@ -286,7 +301,8 @@ def plot(result: dict) -> None:
         cols,
         figsize=(6, 2.6 * rows),
         caption="The amplitude of the potential's Fourier modes against time: growth "
-        "from the marker noise, exponential over several e-foldings, then saturation by "
+        "from the marker noise (the ion–ion acoustic modes: from a density perturbation of "
+        "the ions), exponential over several e-foldings, then saturation by "
         "trapping. Dashed: the theoretical growth rate of the fastest mode. Orange, in the "
         "ion–ion acoustic case: the fastest mode without the control variate, in the noise "
         "of the electrons.",
