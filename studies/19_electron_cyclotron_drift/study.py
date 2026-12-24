@@ -9,7 +9,7 @@ The study runs picnic's `VlasovPoisson` in 1D3V in the frame of the electrons, w
 electric field: Maxwellian electrons gyrate in $B_z = 10$ mT and the ions stream past at
 $-v_d$, with $n = 10^{17}$ m$^{-3}$, $T_e = 10$ eV, $T_i = T_e/50$, $E = 20$ kV/m and a reduced
 ion mass $m_i = 100\,m_e$. The periodic box is one resonant wavelength $2\pi v_d/\Omega_{ce}$
-long, so every box mode $m$ is a resonance. The modes grow from the marker noise; picnic's
+long, so every box mode $m$ is a resonance. The modes grow from the marker noise; plasma-data's
 `instability_report` fits each mode's growth rate without a hand-picked window and names the
 fastest. They are compared with the ECDI root of the kinetic dispersion relation with the
 Bessel sum over the cyclotron harmonics (`electron_cyclotron_drift` in plasma-plots).
@@ -67,27 +67,23 @@ def simulate(preset: str = "full") -> dict:
     from picnic import Simulation
     from picnic.models.vlasov_poisson import VlasovPoisson
     from picnic.parameters import (
-        FieldBCs,
-        FieldBoundaryCondition,
         GridParams,
         MagneticFieldParams,
         OutputParams,
-        ParticleBCs,
-        ParticleBoundaryCondition,
         SolverOptions,
         SolverParams,
         VlasovPoissonConfig,
     )
     from picnic.particles.element import Element
-    from picnic.particles.sampling import quiet_start
-    from picnic.post_processing import InstabilityMonitor, instability_report
-    from picnic.post_processing.instabilities import COUPLED
+    from picnic.post_processing import InstabilityMonitor
+    from plasma_data.analysis.instabilities import COUPLED, instability_report
+    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.loading import InitialLoading
+    from plasma_params.rng import RandomParams
 
     sizes = PRESETS[preset]
     markers, dt = sizes["markers"], 0.1
     weight = DENSITY * LENGTH / markers
-    periodic_field = FieldBoundaryCondition.periodic()
-    periodic = ParticleBoundaryCondition("periodic")
     config = VlasovPoissonConfig(
         grid=GridParams(
             ndim=1,
@@ -96,28 +92,43 @@ def simulate(preset: str = "full") -> dict:
             upper_bound=LENGTH,
             domain_decomposition=False,
         ),
-        bcs_field=FieldBCs(x_lower=periodic_field, x_upper=periodic_field),
-        bcs_particles=ParticleBCs(x_lower=periodic, x_upper=periodic),
+        bcs_field=FieldBCs(x=Periodic()),
+        bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
         solver=SolverParams(
             options=SolverOptions(type="spectral"), neutralize_charge_density=True
         ),
-        species={
-            "electrons": Element(
+        species=[
+            Element(
                 "e-",
                 name="electrons",
-                injection_method="manual",
+                number_density=DENSITY,
+                temperature=f"{c.m_e * THERMAL**2} J",
                 macroparticle_weight=weight,
+                loading=InitialLoading(
+                    drift=(0.0,),
+                    quiet=True,
+                    velocity_bases=(3, 5, 7),
+                    jitter=1e-6,
+                ),
             ),
-            "ions": Element(
+            Element(
                 "H+",
                 name="ions",
                 mass=MASS * c.m_e,
-                injection_method="manual",
+                number_density=DENSITY,
+                temperature=f"{c.m_e * THERMAL**2 / RATIO} J",
                 macroparticle_weight=weight,
+                loading=InitialLoading(
+                    drift=(-DRIFT,),  # the ions stream past the electrons
+                    quiet=True,
+                    velocity_bases=(11, 13, 17),
+                    jitter=1e-6,
+                ),
             ),
-        },
+        ],
         magnetic_field=MagneticFieldParams(bz=FIELD),
         dt=dt / OMEGA_PE,
+        random=RandomParams(seed=0),
     )
     steps = int(np.ceil(sizes["time"] / dt))
     sim = Simulation(
@@ -125,17 +136,6 @@ def simulate(preset: str = "full") -> dict:
         t_end=steps * dt / OMEGA_PE,
         output=OutputParams(every=10**9),
     )
-    rng = np.random.default_rng(0)
-    x, v = quiet_start(markers, [0.0], [LENGTH], 3, velocity_bases=(3, 5, 7))
-    x = (x + 1e-6 * LENGTH * rng.standard_normal(x.shape)) % LENGTH
-    sim.model.set_species_markers("electrons", x, THERMAL * v)
-    x, v = quiet_start(markers, [0.0], [LENGTH], 3, velocity_bases=(11, 13, 17))
-    ion_thermal = THERMAL / np.sqrt(RATIO * MASS)
-    v = ion_thermal * v
-    v[0] -= DRIFT  # the ions stream past the electrons
-    sim.model.set_species_markers("ions", x, v)
-    sim.model.fields.deposit()
-    sim.model.fields.solve()
     monitor = InstabilityMonitor(samples=4000)
     monitor.record(sim.model)
     sim.add_callback(monitor, every=max(1, steps // 500))

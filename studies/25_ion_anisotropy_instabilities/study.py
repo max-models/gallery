@@ -102,15 +102,18 @@ def run(case: str, markers: int, cells: int, time: float) -> dict:
     species, k_di, sense, _ = CASES[case]
     k = k_di * OMEGA / ALFVEN
     length = 2 * np.pi / k
-    ions = {}
+    ions = []
     for i, (n, u, beta, ratio) in enumerate(species):
         t_par = beta * FIELD**2 / (2 * c.mu_0 * n * DENSITY * c.e)
-        ions[f"protons {i}"] = BiMaxwellianSpecies(
-            density=n * DENSITY,
-            temperature_parallel=t_par,
-            temperature_perpendicular=ratio * t_par,
-            drift=(u * ALFVEN, 0.0, 0.0),
-            markers_per_cell=markers,
+        ions.append(
+            BiMaxwellianSpecies(
+                name=f"protons {i}",
+                density=n * DENSITY,
+                temperature_parallel=t_par,
+                temperature_perpendicular=ratio * t_par,
+                drift=(u * ALFVEN, 0.0, 0.0),
+                markers_per_cell=markers,
+            )
         )
     seed = SEED * FIELD
     model = Hybrid(
