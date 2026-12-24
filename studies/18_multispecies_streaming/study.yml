@@ -3,13 +3,17 @@ kind: verification
 codes: [picnic, plasma-plots]
 level: intermediate
 docs_preset: full
-runtime: about 1.5 minutes
-summary: Electron acoustic and H⁻/H⁺ ion–ion streaming growth rates from picnic against kinetic theory.
+runtime: about 10 minutes (the runs with all of f at 2^17 and 2^18 markers take half)
+summary: Electron acoustic, H⁻/H⁺ ion–ion streaming and ion–ion acoustic growth rates from picnic against kinetic theory.
 status: >-
   The H⁻/H⁺ streaming modes agree with the kinetic dielectric within 3 % and the instability is
   named ion–ion streaming. For the electron acoustic case only the fastest mode is close
-  (within 2 %); its neighbour is 30 % low and the rest are not found, since the hot electrons'
-  noise leaves few e-foldings (the report is run with R² ≥ 0.9 instead of 0.95), and the
-  report does not name it. Slow ion waves under hot electrons (ion–ion acoustic) are not
-  covered at this number of markers. Real frequencies, saturation and the real mass ratio are
-  not compared.
+  (within 2 %) and its neighbours are 30 % low and 6 % high; the rest are not found, since the
+  hot electrons' noise leaves few e-foldings (the report is run with R² ≥ 0.9 instead of 0.95),
+  and the report does not name it. The three fastest ion–ion acoustic modes agree within 2 %
+  with a control variate at 2^15 markers per species, and the fastest is within 5 % from 2^11
+  on. Depositing all of f, from the same quiet start, nothing is found up to 2^17 markers, and
+  at 2^18 the fastest mode is 10 % low. The fifth ion–ion acoustic mode grows at the linear rate
+  only until ω_pe t = 250, then faster, driven by the larger modes; the report fits this later
+  growth, 2.5 times the linear one. Real frequencies, saturation and the real mass ratio are not
+  compared.
