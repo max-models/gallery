@@ -13,17 +13,18 @@ $L = 20\,\rho_i$, and a density seed of $10^{-4}$ starts the wave. The ions carr
 the markers deposit only $f - f_0$. One scan varies $k_y$ at $b = 0.7$, the other the temperature
 amplitude $b$ at $k_y\rho_i = 0.5$. Radial modes grow side by side, so the potential is projected on
 the two fastest modes of the linear theory (`slab_modes` in plasma-plots), and their growth is
-fitted in a window that the theory fixes before the run. A run whose mode grows by less than
-three e-foldings in it is marked as not resolved.
+fitted in a window that the theory fixes before the run. A mode that grows by less than three
+e-foldings in it, or decays by less than half of one, is marked as not resolved.
 
 The ions of the drift-kinetic model move with the field at their guiding centre. A second set of runs
 averages the field and the charge over the Larmor circle of each marker (`gyro_average`, 8 points,
-with half the markers and twice the step) and is compared with the gyrokinetic eigenvalue problem
+with half the markers and twice the step of the first set) and is compared with the gyrokinetic eigenvalue problem
 (`gyrokinetic_slab_modes`), which shows where the drift-kinetic model holds.
 
-The last runs, without the gyro-average, go on into saturation, with $\langle\phi\rangle$, the potential that does not vary
-along the field, excluded from the electrons' response (zonal flows) and included in it, and once
-with twice the markers.
+The last runs, without the gyro-average and with a step of $5/\Omega_i$, go on into saturation. There
+$f$ is no longer close to $f_0$ and the control variate loses its gain, so one of them is repeated
+with twice the markers. The potential $\langle\phi\rangle$ that does not vary along the field is excluded
+from the electrons' response (zonal flows), and in the third run included in it.
 
 Compared: growth rates, frequencies and the threshold against the drift-kinetic and the gyrokinetic
 theory. Not compared: the level of the saturated state with any
@@ -63,6 +64,9 @@ PRESETS = {
         "step": 2.5,  # 1/Ω_i
         "cells": (64, 32),
         "ring": {"markers": 2**16, "step": 5.0},  # with the gyro-average
+        # factors on the markers and the step: the slow longest wave needs more markers,
+        # the fast shortest one a shorter step
+        "refined": {0.2: (4, 2.0), 0.8: (1, 0.5)},
         "saturation": {"time": 2400.0, "step": 5.0, "markers": 2**17},
     },
 }
@@ -195,14 +199,14 @@ def linear_case(ky: float, b: float, sizes: dict, gyro_average: bool) -> dict:
     growth = modes[0].growth_rate
     # the seed needs about 300/Ω_i to become a mode; stop at 4.5 e-foldings, before saturation
     end = 300.0 + (min(4.5 / growth, 1500.0) if growth > 0 else 700.0)
-    grown = growth * (end - 300.0)
     size = sizes | (sizes["ring"] if gyro_average else {})
+    more, longer = sizes.get("refined", {}).get(ky, (1, 1.0))
     result = run(
         ky,
         b,
-        size["markers"],
+        more * size["markers"],
         size["cells"],
-        size["step"],
+        longer * size["step"],
         end,
         gyro_average=gyro_average,
     )
@@ -211,8 +215,10 @@ def linear_case(ky: float, b: float, sizes: dict, gyro_average: bool) -> dict:
         "ky": ky,
         "b": b,
         "theory": modes[0].omega,
-        "omega": complex(np.abs(found.real).mean(), found.imag.mean()),
-        "resolved": growth <= 0 or grown > 3.0,
+        "theories": np.array([mode.omega for mode in modes[:2]]),
+        "omegas": found,
+        # a wave that hardly changes in the window is not told from a marginal one
+        "resolved": bool(abs(growth) * (end - 300.0) > (3.0 if growth > 0 else 0.5)),
     }
 
 
@@ -285,8 +291,8 @@ def draw(ax, result: dict, name: str, part) -> None:
             points = [r for r in cases if r["resolved"] is resolved]
             if points:
                 ax.plot(
-                    [r[name] for r in points],
-                    [part(r["omega"]) for r in points],
+                    [r[name] for r in points for _ in r["omegas"]],
+                    [part(w) for r in points for w in r["omegas"]],
                     marker,
                     color=color,
                     mfc=color if resolved else "none",
@@ -336,7 +342,10 @@ def plot(result: dict) -> None:
     with plasma_plots.figure(
         figsize=(6, 4),
         caption="The wave (solid) and the potential that does not vary along the field (dashed), "
-        "root mean square over x, for $k_y\\rho_i = 0.5$ and $b = 0.7$ beyond the linear phase.",
+        "root mean square over x, for $k_y\\rho_i = 0.5$ and $b = 0.7$ beyond the linear phase. With zonal "
+        "flows the wave falls after its peak; twice the markers give the same wave, but another "
+        "path of the zonal flows on the way to a similar level. Electrons that answer "
+        "$\\langle\\phi\\rangle$ hold the zonal flows down, and more of the wave is left.",
     ) as fig:
         ax = fig[0]
         for i, r in enumerate(result["saturation"]):
@@ -373,27 +382,54 @@ def plot(result: dict) -> None:
         ax.set_ylabel(r"$y/\rho_i$")
 
 
+def over_theory(case: dict) -> tuple[str, str]:
+    """Growth and frequency over the theory: both modes of the pair, or why not."""
+    expected, found = case["theories"], case["omegas"]
+    if case["resolved"]:
+        growth = ", ".join(f"{r:.2f}" for r in sorted(found.imag / expected.imag))
+    else:
+        growth = "not resolved"
+    return growth, ", ".join(f"{r:.2f}" for r in sorted(found.real / expected.real))
+
+
 def table(result: dict) -> str:
-    """Each case: both theories, and the runs over their theory."""
+    """Both theories and their ratio, then every run over its own theory."""
     lines = [
+        "**The two theories**, for the fastest mode",
+        "",
         (
-            "| $k_y\\rho_i$ | $b$ | Drift-kinetic $\\gamma/\\Omega_i$ | picnic / theory: "
-            "$\\gamma$ | $\\omega$ | Gyrokinetic $\\gamma/\\Omega_i$ | picnic / theory: "
-            "$\\gamma$ | $\\omega$ |"
+            "| $k_y\\rho_i$ | $b$ | Drift-kinetic $\\gamma/\\Omega_i$ | $\\lvert\\omega\\rvert/\\Omega_i$ "
+            "| Gyrokinetic $\\gamma/\\Omega_i$ | $\\lvert\\omega\\rvert/\\Omega_i$ "
+            "| Gyrokinetic / drift-kinetic: $\\gamma$ | $\\omega$ |"
         ),
         "|---|---|---|---|---|---|---|---|",
     ]
-    for pair in zip(result["drift"], result["gyro"], strict=True):
-        row = f"| {pair[0]['ky']} | {pair[0]['b']} "
-        for r in pair:
-            expected, found = r["theory"], r["omega"]
-            growth = f"{found.imag / expected.imag:.3f}"
-            if abs(expected.imag) < 1e-4:
-                growth = f"{found.imag:.5f} $\\Omega_i$ (marginal)"
-            elif not r["resolved"]:
-                growth += " (not resolved)"
-            row += f"| {expected.imag:.5f} | {growth} | {found.real / abs(expected.real):.3f} "
-        lines.append(row + "|")
+    pairs = list(zip(result["drift"], result["gyro"], strict=True))
+    for pair in pairs:
+        drift, gyro = (r["theory"] for r in pair)
+        growing = min(drift.imag, gyro.imag) > 0
+        ratio = f"{gyro.imag / drift.imag:.2f}" if growing else "–"
+        lines.append(
+            f"| {pair[0]['ky']} | {pair[0]['b']} "
+            f"| {drift.imag:.5f} | {abs(drift.real):.5f} "
+            f"| {gyro.imag:.5f} | {abs(gyro.real):.5f} "
+            f"| {ratio} | {abs(gyro.real / drift.real):.2f} |"
+        )
+    lines += [
+        "",
+        "**picnic over its theory**, for each of the two fastest modes",
+        "",
+        (
+            "| $k_y\\rho_i$ | $b$ | Drift-kinetic $\\gamma$ | $\\omega$ "
+            "| Gyro-averaged $\\gamma$ | $\\omega$ |"
+        ),
+        "|---|---|---|---|---|---|",
+    ]
+    for pair in pairs:
+        cells = [part for r in pair for part in over_theory(r)]
+        lines.append(
+            f"| {pair[0]['ky']} | {pair[0]['b']} | " + " | ".join(cells) + " |"
+        )
     return "\n".join(lines)
 
 

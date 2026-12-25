@@ -6,12 +6,15 @@ docs_preset: full
 runtime: about 15 minutes
 summary: Growth, threshold and saturation of the ion temperature gradient mode in a slab.
 status: >-
-  Every resolved growth rate is within 10 % of its theory, 3 to 10 % low, and every frequency
-  within 5 %: the drift-kinetic runs against the drift-kinetic theory and the gyro-averaged runs
-  against the gyrokinetic one. Part of the deficit is the time step, which is first order in this
-  model. One case close to the threshold grows by less than three e-foldings and is not resolved.
-  The two theories differ by 6 % in growth at a wavenumber of 0.5 inverse Larmor radii and by 25 %
-  at 0.8, by almost a factor of 2 in frequency, and in the threshold (temperature amplitude 0.34
-  without the gyro-average, 0.30 with it). In the saturated drift-kinetic runs the wave gives way
-  to zonal flows; that level is not compared with any reference, and neither are a sheared field,
-  collisions and kinetic electrons.
+  Every resolved growth rate, of each of the two fastest modes, is within 10 % of its theory and
+  every frequency within 5 %: the drift-kinetic runs against the drift-kinetic theory and the
+  gyro-averaged runs against the gyrokinetic one. The growing modes grow 2 to 9 % too slowly.
+  Two cases next to the threshold, one in each set, change too little in the run and are not
+  resolved. The gyro-average changes the growth of the theory by +11 % at a wavenumber of 0.2 inverse
+  Larmor radii, -6 % at 0.5 and -25 % at 0.8; it raises the frequency there by factors of 1.2, 1.9
+  and 2.9 and lowers the threshold in the temperature amplitude from 0.34 to 0.30. In the saturated
+  drift-kinetic runs the wave falls to a quarter of its peak or less and leaves zonal flows of 0.2 T/e;
+  twice the markers change their final level by 13 %. Where the electrons also answer the potential
+  that does not vary along the field, the zonal flows stay at 0.03 T/e and the wave at half its peak.
+  The saturated level is not compared with any reference, and neither are a sheared field, collisions
+  and kinetic electrons.

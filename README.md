@@ -29,6 +29,7 @@ Site: <https://max-models.github.io/gallery/>
 | [Diocotron instability](https://max-models.github.io/gallery/studies/diocotron-instability/) | verification | picnic, plasma-plots |
 | [PIC–beam-optics coupling](https://max-models.github.io/gallery/studies/pic-beam-optics-coupling/) | verification | picnic, beamtracer, plasma-plots |
 | [Ion anisotropy instabilities](https://max-models.github.io/gallery/studies/ion-anisotropy-instabilities/) | verification | picnic, plasma-plots |
+| [Slab ITG threshold](https://max-models.github.io/gallery/studies/slab-itg/) | verification | picnic, plasma-plots |
 
 ## Running a study
 
