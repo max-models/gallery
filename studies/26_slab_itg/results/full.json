@@ -1,0 +1,134 @@
+{
+  "preset": "full",
+  "wall_seconds": 929.5,
+  "ran_at": "2026-12-25T00:45:23+00:00",
+  "python": "3.13.18",
+  "codes": {
+    "beamtracer": {
+      "version": "0.1.0",
+      "commit": "a81608b8bd"
+    },
+    "freeofcharge": {
+      "version": "0.1.0",
+      "commit": "c272ed3589"
+    },
+    "matplotlib": {
+      "version": "3.11.2"
+    },
+    "numpy": {
+      "version": "2.5.5"
+    },
+    "picnic": {
+      "version": "0.1",
+      "commit": "deed54a0"
+    },
+    "plasma-plots": {
+      "version": "0.4.1",
+      "commit": "fb92616+dirty"
+    },
+    "plasmacoll": {
+      "version": "0.6.0",
+      "commit": "818ed43839"
+    },
+    "simgeometry": {
+      "version": "0.2.1",
+      "commit": "46501f0c84"
+    },
+    "tree-d-3d": {
+      "version": "0.2.0",
+      "commit": "cb9257ae73"
+    }
+  },
+  "profile": [
+    {
+      "region": "iterate",
+      "calls": 9091,
+      "total": 798.8,
+      "mean": 0.08786
+    },
+    {
+      "region": "centre fields",
+      "calls": 9091,
+      "total": 567.5,
+      "mean": 0.06243
+    },
+    {
+      "region": "mpiparticles.guiding_centre_step",
+      "calls": 9091,
+      "total": 331.1,
+      "mean": 0.03642
+    },
+    {
+      "region": "push particles",
+      "calls": 9091,
+      "total": 131.1,
+      "mean": 0.01442
+    },
+    {
+      "region": "mpiparticles.delta_weights",
+      "calls": 18207,
+      "total": 130.5,
+      "mean": 0.007165
+    },
+    {
+      "region": "cunumpy.kernel.delta_weights_profile",
+      "calls": 18207,
+      "total": 128.5,
+      "mean": 0.007056
+    },
+    {
+      "region": "adiabatic electron fields",
+      "calls": 9091,
+      "total": 99.49,
+      "mean": 0.01094
+    },
+    {
+      "region": "cunumpy.kernel.gyro_ring",
+      "calls": 164568,
+      "total": 78.18,
+      "mean": 0.0004751
+    },
+    {
+      "region": "cunumpy.kernel.guiding_centre_velocity",
+      "calls": 9091,
+      "total": 75.88,
+      "mean": 0.008347
+    },
+    {
+      "region": "charge density scatter",
+      "calls": 18207,
+      "total": 57.65,
+      "mean": 0.003166
+    },
+    {
+      "region": "cunumpy.kernel.guiding_centre_rates",
+      "calls": 27273,
+      "total": 56.9,
+      "mean": 0.002086
+    },
+    {
+      "region": "mpifield.Field.scatter",
+      "calls": 54264,
+      "total": 37.17,
+      "mean": 0.0006849
+    },
+    {
+      "region": "cunumpy.kernel.scatter_rows_2d",
+      "calls": 54264,
+      "total": 33.44,
+      "mean": 0.0006162
+    },
+    {
+      "region": "simgeometry.apply_bc_arrays",
+      "calls": 9091,
+      "total": 8.736,
+      "mean": 0.000961
+    },
+    {
+      "region": "cunumpy.kernel.apply_particle_boundaries",
+      "calls": 9091,
+      "total": 7.908,
+      "mean": 0.0008698
+    }
+  ]
+}

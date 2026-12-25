@@ -1,0 +1,17 @@
+category: Plasma instabilities
+kind: verification
+codes: [picnic, plasma-plots]
+level: advanced
+docs_preset: full
+runtime: about 15 minutes
+summary: Growth, threshold and saturation of the ion temperature gradient mode in a slab.
+status: >-
+  Every resolved growth rate is within 10 % of its theory, 3 to 10 % low, and every frequency
+  within 5 %: the drift-kinetic runs against the drift-kinetic theory and the gyro-averaged runs
+  against the gyrokinetic one. Part of the deficit is the time step, which is first order in this
+  model. One case close to the threshold grows by less than three e-foldings and is not resolved.
+  The two theories differ by 6 % in growth at a wavenumber of 0.5 inverse Larmor radii and by 25 %
+  at 0.8, by almost a factor of 2 in frequency, and in the threshold (temperature amplitude 0.34
+  without the gyro-average, 0.30 with it). In the saturated drift-kinetic runs the wave gives way
+  to zonal flows; that level is not compared with any reference, and neither are a sheared field,
+  collisions and kinetic electrons.
