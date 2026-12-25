@@ -20,6 +20,8 @@ The ions of the drift-kinetic model move with the field at their guiding centre.
 averages the field and the charge over the Larmor circle of each marker (`gyro_average`, 8 points,
 with half the markers and twice the step of the first set) and is compared with the gyrokinetic eigenvalue problem
 (`gyrokinetic_slab_modes`), which shows where the drift-kinetic model holds.
+In both sets the longest wave, $k_y\rho_i = 0.2$, takes four times the markers and twice the step,
+and the shortest one, 0.8, half the step.
 
 The last runs, without the gyro-average and with a step of $5/\Omega_i$, go on into saturation. There
 $f$ is no longer close to $f_0$ and the control variate loses its gain, so one of them is repeated
@@ -343,9 +345,10 @@ def plot(result: dict) -> None:
         figsize=(6, 4),
         caption="The wave (solid) and the potential that does not vary along the field (dashed), "
         "root mean square over x, for $k_y\\rho_i = 0.5$ and $b = 0.7$ beyond the linear phase. With zonal "
-        "flows the wave falls after its peak; twice the markers give the same wave, but another "
-        "path of the zonal flows on the way to a similar level. Electrons that answer "
-        "$\\langle\\phi\\rangle$ hold the zonal flows down, and more of the wave is left.",
+        "flows the wave falls to about 0.3 of its peak. Twice the markers give the same wave up to the "
+        "peak; after it the two runs differ by up to a factor of 1.8 at a given time, and the zonal "
+        "flows take another path to a similar level. Electrons that answer $\\langle\\phi\\rangle$ "
+        "hold the zonal flows down, and half of the wave is left.",
     ) as fig:
         ax = fig[0]
         for i, r in enumerate(result["saturation"]):
