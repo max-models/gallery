@@ -5,8 +5,8 @@ name: Tests
 on:
   push:
     branches: ["main", "devel"]
+  # any base: a stacked pull request targets the branch below it
   pull_request:
-    branches: ["main", "devel"]
   workflow_dispatch:
 
 jobs:
@@ -31,3 +31,20 @@ jobs:
 
       - name: Run the studies in their smoke preset
         run: uv run pytest
+
+  # The one check that a PR into devel requires: it fails unless every job above passed.
+  tests-ok:
+    if: always()
+    needs: [studies]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check that every job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          MAY_SKIP: ""
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e --arg skip "$MAY_SKIP" 'all(to_entries[];
+            .value.result == "success"
+            or (.value.result == "skipped" and (.key | IN($skip | split(" ")[]))))' > /dev/null
