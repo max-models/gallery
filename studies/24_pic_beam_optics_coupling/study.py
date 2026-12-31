@@ -71,19 +71,12 @@ def run_coupled(case) -> dict:
     """The coupled exchanges, with the last window recorded for the stitched figures."""
     import dataclasses
 
-    from picnic import Simulation
     from picnic.coupling import BeamOpticsCoupling
     from picnic.examples import beam_optics_coupling_2d as example
     from picnic.examples.plasma_meniscus_2d import species_density
-    from picnic.models.vlasov_poisson import VlasovPoisson
-    from picnic.parameters import OutputParams
 
     vacuum = example.vacuum_face(case)
-    sim = Simulation.from_engine(
-        VlasovPoisson(example.coupled_config(case, vacuum)),
-        t_end=1.0,
-        output=OutputParams(every=10**9),
-    )
+    sim = example.create_simulation(case, vacuum)
     record = {"on": False, "paths": {}, "potential": [], "ions": [], "electrons": []}
 
     def snapshot(simulation):
@@ -167,19 +160,19 @@ def run_coupled(case) -> dict:
 def simulate(preset: str = "full") -> dict:
     """Run the reference and the coupled run; return their results as plain arrays."""
     from picnic.examples import beam_optics_coupling_2d as example
-    from picnic.examples.plasma_meniscus_2d import meniscus_config
+    from picnic.examples.plasma_meniscus_2d import meniscus_setup
 
     case = coupling_case(PRESETS[preset])
     reference = example.run_reference(case)
     coupled = run_coupled(case)
-    config = meniscus_config(case.meniscus)
+    electrodes = {grid.name: grid for grid in meniscus_setup(case.meniscus)["objects"]}
     return {
         "spacing": case.spacing,
         "edge": case.edge,
         "handoff": case.handoff,
         "length": (case.meniscus.length_x, case.meniscus.length_y),
         "face_points": case.face_points,
-        "electrodes": {name: config.objects[name].vertices for name in ("pg", "eg")},
+        "electrodes": {name: electrodes[name].vertices for name in ("pg", "eg")},
         "reference": [
             {k: w[k] for k in ("handoff_current", "exit_current", "exit_angle", "face")}
             for w in reference
