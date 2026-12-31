@@ -79,7 +79,7 @@ def run_coupled(case) -> dict:
     from picnic.parameters import OutputParams
 
     vacuum = example.vacuum_face(case)
-    sim = Simulation(
+    sim = Simulation.from_engine(
         VlasovPoisson(example.coupled_config(case, vacuum)),
         t_end=1.0,
         output=OutputParams(every=10**9),
@@ -89,7 +89,7 @@ def run_coupled(case) -> dict:
     def snapshot(simulation):
         if not record["on"]:
             return
-        model = simulation.model
+        model = simulation.engine
         ions = model.species_registry.get("ions").markers
         ids = np.asarray(ions.active_marker_ids())
         x, y = np.asarray(ions.get_active_positions())[:2]
@@ -102,7 +102,7 @@ def run_coupled(case) -> dict:
         record["ions"].append(species_density(model, "ions").copy())
         record["electrons"].append(species_density(model, "electrons").copy())
 
-    sim.model.species_registry.get("ions").markers.track_ids()  # to join the paths
+    sim.engine.species_registry.get("ions").markers.track_ids()  # to join the paths
     sim.add_callback(snapshot, every=TRACE_EVERY)
     coupling = BeamOpticsCoupling(
         sim,
