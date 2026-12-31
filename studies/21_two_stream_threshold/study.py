@@ -113,13 +113,13 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
         random=RandomParams(seed=seed),
     )
     steps = int(np.ceil(time / dt))
-    sim = Simulation(
+    sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / OMEGA_PE,
         output=OutputParams(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
-    monitor.record(sim.model)
+    monitor.record(sim.engine)
     sim.add_callback(monitor, every=max(1, steps // 400))
     sim.run()
     data = monitor.dataset()
@@ -130,7 +130,7 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
     rng = np.random.default_rng(seed)
     sample = []
     for name in ("forward", "backward"):
-        markers_ = sim.model.species_registry.get(name).markers
+        markers_ = sim.engine.species_registry.get(name).markers
         x = np.asarray(markers_.get_active_positions())[0]
         v = np.asarray(markers_.get_active_velocities())[0]
         pick = rng.choice(x.size, min(3000, x.size), replace=False)

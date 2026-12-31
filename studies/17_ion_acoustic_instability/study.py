@@ -155,13 +155,13 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
         random=RandomParams(seed=seed),
     )
     steps = int(np.ceil(time / dt))
-    sim = Simulation(
+    sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / omega_pe,
         output=OutputParams(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
-    monitor.record(sim.model)
+    monitor.record(sim.engine)
     sim.add_callback(monitor, every=max(1, steps // 400))
     sim.run()
     data = monitor.dataset()
@@ -178,7 +178,7 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
         if mode.axis == "x" and mode.mode <= MODES:
             rates[mode.mode - 1] = mode.growth_rate / omega_pe
             coupled[mode.mode - 1] = mode.name == COUPLED
-    ions = sim.model.species_registry.get("ions").markers
+    ions = sim.engine.species_registry.get("ions").markers
     x = np.asarray(ions.get_active_positions())[0]
     v = np.asarray(ions.get_active_velocities())[0]
     rng = np.random.default_rng(seed)

@@ -131,13 +131,13 @@ def simulate(preset: str = "full") -> dict:
         random=RandomParams(seed=0),
     )
     steps = int(np.ceil(sizes["time"] / dt))
-    sim = Simulation(
+    sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / OMEGA_PE,
         output=OutputParams(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
-    monitor.record(sim.model)
+    monitor.record(sim.engine)
     sim.add_callback(monitor, every=max(1, steps // 500))
     sim.run()
     data = monitor.dataset()

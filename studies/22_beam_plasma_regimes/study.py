@@ -133,13 +133,13 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
         random=RandomParams(seed=seed),
     )
     steps = int(np.ceil(time / dt))
-    sim = Simulation(
+    sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / OMEGA_PE,
         output=OutputParams(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
-    monitor.record(sim.model)
+    monitor.record(sim.engine)
     sim.add_callback(monitor, every=max(1, steps // 400))
     sim.run()
     data = monitor.dataset()
@@ -147,7 +147,7 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
     mode = next((m for m in report.modes if m.mode == 3), None)
     first = report.modes[0] if report.modes else None
     amplitude = np.abs(np.fft.rfft(data["potential_x"].values, axis=1))
-    beam = sim.model.species_registry.get("beam").markers
+    beam = sim.engine.species_registry.get("beam").markers
     v = np.asarray(beam.get_active_velocities())[0]
     return {
         "spread": spread,

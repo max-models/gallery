@@ -180,13 +180,13 @@ def run(
         random=RandomParams(seed=seed),
     )
     steps = int(np.ceil(time / dt))
-    sim = Simulation(
+    sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / omega_pe,
         output=OutputParams(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
-    monitor.record(sim.model)
+    monitor.record(sim.engine)
     sim.add_callback(monitor, every=max(1, steps // 400))
     sim.run()
     data = monitor.dataset()
@@ -204,7 +204,7 @@ def run(
             coupled[mode.mode - 1] = mode.name == COUPLED
     phase_space, rng = [], np.random.default_rng(seed)
     for i in range(len(case["species"])):
-        collection = sim.model.species_registry.get(f"s{i}")
+        collection = sim.engine.species_registry.get(f"s{i}")
         x = np.asarray(collection.markers.get_active_positions())[0]
         v = np.asarray(collection.markers.get_active_velocities())[0]
         pick = rng.choice(x.size, min(3000, x.size), replace=False)
