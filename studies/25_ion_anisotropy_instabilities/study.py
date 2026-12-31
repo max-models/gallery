@@ -6,7 +6,7 @@ parallel firehose, once $\beta_\parallel$ is large enough. A proton beam driftin
 field drives the right-hand resonant ion beam instability. All three are parallel modes, so a
 1D hybrid model, kinetic protons and massless electrons, holds them.
 
-The study runs picnic's 1D `Hybrid` model in a box one wavelength long at the fastest growing
+The study runs picnic's `Hybrid` equations in a 1D box one wavelength long at the fastest growing
 wavenumber of each case, seeded with a small circularly polarized wave: EMIC at
 $\beta_\parallel = 1$, $T_\perp/T_\parallel = 3$ and 1.2; the firehose at
 $\beta_\parallel = 4$, $T_\perp/T_\parallel = 0.4$ and 0.8; and a beam of 2 % of the protons
@@ -62,7 +62,7 @@ THRESHOLDS = {
     "parallel firehose": (-0.47, 0.53, 0.59),
     "oblique firehose": (-1.4, 1.0, -0.11),
 }
-MASS = 1.007276 * c.atomic_mass
+MASS = c.m_p
 OMEGA = c.e * FIELD / MASS
 ALFVEN = FIELD / np.sqrt(c.mu_0 * DENSITY * MASS)
 
@@ -96,38 +96,43 @@ def theory(case: str) -> complex:
 
 def run(case: str, markers: int, cells: int, time: float) -> dict:
     """One hybrid run: the amplitude of the seeded wave [B0] against Omega_i t."""
-    from picnic.models.hybrid import Hybrid
-    from picnic.parameters import BiMaxwellianSpecies, GridParams, HybridConfig
+    from picnic import Hybrid, Simulation
+    from picnic.parameters import GridParams, InitialLoading, PolytropicElectrons
+    from picnic.particles.element import Element
+    from plasma_params import Timing
 
     species, k_di, sense, _ = CASES[case]
     k = k_di * OMEGA / ALFVEN
-    length = 2 * np.pi / k
+    steps = round(time / 0.05)
     ions = []
     for i, (n, u, beta, ratio) in enumerate(species):
-        t_par = beta * FIELD**2 / (2 * c.mu_0 * n * DENSITY * c.e)
+        t_par = beta * FIELD**2 / (2 * c.mu_0 * n * DENSITY)  # J
         ions.append(
-            BiMaxwellianSpecies(
+            Element(
+                "p+",
                 name=f"protons {i}",
-                density=n * DENSITY,
-                temperature_parallel=t_par,
-                temperature_perpendicular=ratio * t_par,
-                drift=(u * ALFVEN, 0.0, 0.0),
-                markers_per_cell=markers,
+                number_density=n * DENSITY,
+                particles_per_cell=markers,
+                loading=InitialLoading(
+                    temperatures=(t_par, ratio * t_par, ratio * t_par),
+                    drift=(u * ALFVEN, 0.0, 0.0),
+                ),
             )
         )
     seed = SEED * FIELD
-    model = Hybrid(
-        HybridConfig(
-            grid=GridParams(ndim=1, num_gridpoints=cells, upper_bound=length),
-            dt=0.05 / OMEGA,
-            ions=ions,
-            # By + i sense Bz ~ exp(i k x): rotating with the ions (left) or electrons
-            b0=(FIELD, f"{seed}*cos({k}*x)", f"{sense * seed}*sin({k}*x)"),
-            electron_temperature=1.0,
-        )
-    )
+    model = Simulation(
+        GridParams(ndim=1, num_gridpoints=cells, upper_bound=2 * np.pi / k),
+        Timing(dt=0.05 / OMEGA, num_steps=steps),
+        species=ions,
+        # By + i sense Bz ~ exp(i k x): rotating with the ions (left) or electrons
+        initial_b_field=(
+            FIELD,
+            f"{seed}*cos({k}*x)",
+            f"{sense * seed}*sin({k}*x)",
+        ),
+        model=Hybrid(electrons=PolytropicElectrons("1 eV")),
+    ).engine
     x = model.grid.nodes
-    steps = round(time / 0.05)
     amplitude = []
     for _ in range(steps):
         b = model.fields.b
