@@ -6,7 +6,7 @@ across it feeds with hot ions. In a slab with a straight uniform field it needs 
 along the field, a wavenumber across it of about the inverse ion Larmor radius $\rho_i$, and a
 temperature gradient above a threshold.
 
-The study runs picnic's `DriftKineticVlasov` with guiding-centre ions and adiabatic electrons in
+The study runs picnic's `DriftKinetic` equations with guiding-centre ions and adiabatic electrons in
 the plane $(x, y)$, with the field tilted towards y so that $k_\parallel\rho_i = 0.01$. Density and
 ion temperature are periodic, $n_0 = 1 + 0.1\cos(2\pi x/L)$ and $T_i = 1 + b\cos(2\pi x/L)$ with
 $L = 20\,\rho_i$, and a density seed of $10^{-4}$ starts the wave. The ions carry a control variate:
@@ -101,16 +101,16 @@ def run(
     gyro_average: bool = False,
 ) -> dict:
     """One picnic run; return the wave φ(x) of every step, in T0/e, and the zonal potential."""
-    from picnic.models.drift_kinetic_vlasov import DriftKineticVlasov
+    from picnic import DriftKinetic, Simulation
     from picnic.parameters import (
         AdiabaticElectrons,
-        DriftKineticVlasovConfig,
         GridParams,
         MagneticFieldParams,
         SolverParams,
     )
     from picnic.particles.control_variate import ControlVariate
     from picnic.particles.element import Element
+    from plasma_params import Timing
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
     from plasma_params.loading import (
         DensityPerturbation,
@@ -118,6 +118,7 @@ def run(
         TemperaturePerturbation,
     )
 
+    steps = int(np.ceil(time / step))
     box = RHO * np.array([LENGTH, 2 * np.pi / np.hypot(ky, K_PARALLEL)])
     tilt = np.arctan2(K_PARALLEL, ky)
     density = DensityPerturbation(A)
@@ -134,23 +135,24 @@ def run(
         ),
         control_variate=ControlVariate(profile_axes=(0,)),
     )
-    model = DriftKineticVlasov(
-        DriftKineticVlasovConfig(
-            grid=GridParams(
-                ndim=2,
-                nvel=3,
-                num_gridpoints=cells,
-                upper_bound=tuple(box),
-                domain_decomposition=False,
-            ),
-            bcs_field=FieldBCs(x=Periodic(), y=Periodic()),
-            bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC, y=ParticleBC.PERIODIC),
-            solver=SolverParams(neutralize_charge_density=True),
-            species=[ions],
+    model = Simulation(
+        GridParams(
+            ndim=2,
+            nvel=3,
+            num_gridpoints=cells,
+            upper_bound=tuple(box),
+            domain_decomposition=False,
+        ),
+        Timing(dt=step / OMEGA, num_steps=steps),
+        species=[ions],
+        field_bcs=FieldBCs(x=Periodic(), y=Periodic()),
+        particle_bcs=ParticleBCs(x=ParticleBC.PERIODIC, y=ParticleBC.PERIODIC),
+        solver=SolverParams(neutralize_charge_density=True),
+        magnetic_field=MagneticFieldParams(
+            bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))
+        ),
+        model=DriftKinetic(
             guiding_centres=("ions",),
-            magnetic_field=MagneticFieldParams(
-                bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))
-            ),
             adiabatic_electrons=AdiabaticElectrons(
                 DENSITY,
                 TEMPERATURE,
@@ -158,11 +160,10 @@ def run(
                 zonal_response=zonal_response,
             ),
             gyro_average=gyro_average,
-            dt=step / OMEGA,
-        )
-    )
+        ),
+    ).engine
     wave, zonal = [], []
-    for _ in range(int(np.ceil(time / step))):
+    for _ in range(steps):
         model.step()
         phi = np.array(model.fields.potential.local_with_halos)[..., 0] / TEMPERATURE
         modes = np.fft.fft(phi, axis=1) / cells[1]
