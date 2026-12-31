@@ -8,7 +8,7 @@ layer rolls up into vortices. Its rate is set by the diocotron frequency
 $\omega_D = \omega_{pe}^2/\omega_{ce}$, and only a band of wavelengths around the layer's
 width grows.
 
-The study runs picnic's 2D `DriftKineticVlasov` (guiding-centre electrons, steps of
+The study runs picnic's `DriftKinetic` equations in 2D (guiding-centre electrons, steps of
 $0.05/\omega_D$ instead of resolving $\omega_{ce} = 100\,\omega_D$): an electron layer 2 mm wide
 in the middle of a 1 cm gap between grounded walls, $B_z = 0.1$ T, periodic along $y$ over one
 wavelength of the mode, seeded with a ripple of $10^{-3}$ of the half width $a$. The growth
@@ -47,15 +47,13 @@ def run(ka: float, sizes: dict) -> dict:
     """One guiding-centre run at ka; return the mode history, the theory and the layer."""
     from dataclasses import replace
 
-    from maybempi import MPI
     from picnic.examples.diocotron_2d import (
         SETUP,
-        create_config,
+        create_simulation,
         growth_rate,
         linear_growth,
         load_layer,
     )
-    from picnic.models.drift_kinetic_vlasov import DriftKineticVlasov
 
     setup = replace(
         SETUP,
@@ -65,7 +63,7 @@ def run(ka: float, sizes: dict) -> dict:
         duration=sizes["duration"],
     )
     omega, equilibrium = linear_growth(setup)
-    model = DriftKineticVlasov(create_config(setup), comm=MPI.COMM_SELF)
+    model = create_simulation(setup).engine
     model.set_species_markers("electrons", *load_layer(setup, equilibrium))
     steps = int(round(setup.duration / setup.dt_omega_d))
     every = max(1, int(round(0.25 / setup.dt_omega_d)))
