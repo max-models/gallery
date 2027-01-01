@@ -104,8 +104,8 @@ def run(
     from picnic import DriftKinetic, Simulation
     from picnic.parameters import (
         AdiabaticElectrons,
-        GridParams,
-        MagneticFieldParams,
+        Grid,
+        MagneticField,
         Solver,
         Species,
     )
@@ -136,7 +136,7 @@ def run(
         control_variate=ControlVariate(profile_axes=(0,)),
     )
     model = Simulation(
-        GridParams(
+        Grid(
             ndim=2,
             nvel=3,
             num_gridpoints=cells,
@@ -148,7 +148,7 @@ def run(
         field_bcs=Periodic(),
         particle_bcs=Periodic(),
         solver=Solver(neutralize_charge_density=True),
-        magnetic_field=MagneticFieldParams(
+        magnetic_field=MagneticField(
             bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))
         ),
         model=DriftKinetic(

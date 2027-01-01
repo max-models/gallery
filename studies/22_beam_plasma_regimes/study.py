@@ -82,8 +82,8 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
     from picnic import Simulation
     from picnic.models.vlasov_poisson import VlasovPoisson
     from picnic.parameters import (
-        GridParams,
-        OutputParams,
+        Grid,
+        Output,
         Solver,
         Species,
         VlasovPoissonConfig,
@@ -100,7 +100,7 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
     dt = 0.1
     populations = {"plasma": (1 - BEAM, 0.0, BULK), "beam": (BEAM, 1.0, spread)}
     config = VlasovPoissonConfig(
-        grid=GridParams(
+        grid=Grid(
             ndim=1,
             nvel=1,
             num_gridpoints=cells,
@@ -133,7 +133,7 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
     sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / OMEGA_PE,
-        output=OutputParams(every=10**9),
+        output=Output(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
     monitor.record(sim.engine)
