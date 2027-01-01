@@ -97,8 +97,12 @@ def theory(case: str) -> complex:
 def run(case: str, markers: int, cells: int, time: float) -> dict:
     """One hybrid run: the amplitude of the seeded wave [B0] against Omega_i t."""
     from picnic import Hybrid, Simulation
-    from picnic.parameters import GridParams, InitialLoading, PolytropicElectrons
-    from picnic.particles.element import Element
+    from picnic.parameters import (
+        GridParams,
+        InitialLoading,
+        PolytropicElectrons,
+        Species,
+    )
     from plasma_params import Timing
 
     species, k_di, sense, _ = CASES[case]
@@ -108,7 +112,7 @@ def run(case: str, markers: int, cells: int, time: float) -> dict:
     for i, (n, u, beta, ratio) in enumerate(species):
         t_par = beta * FIELD**2 / (2 * c.mu_0 * n * DENSITY)  # J
         ions.append(
-            Element(
+            Species(
                 "p+",
                 name=f"protons {i}",
                 number_density=n * DENSITY,

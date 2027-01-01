@@ -119,10 +119,10 @@ def run(
         OutputParams,
         SolverOptions,
         SolverParams,
+        Species,
         VlasovPoissonConfig,
     )
     from picnic.particles.control_variate import ControlVariate
-    from picnic.particles.element import Element
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import COUPLED, instability_report
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
@@ -145,7 +145,7 @@ def run(
                 for j in range(1, MODES + 1)
             )
         species.append(
-            Element(
+            Species(
                 "e-" if q < 0 else "H+",
                 name=f"s{i}",
                 mass=m * c.m_e,

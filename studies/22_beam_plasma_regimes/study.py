@@ -86,9 +86,9 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
         OutputParams,
         SolverOptions,
         SolverParams,
+        Species,
         VlasovPoissonConfig,
     )
-    from picnic.particles.element import Element
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import instability_report
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
@@ -114,7 +114,7 @@ def run(spread: float, markers: int, cells: int, time, seed: int) -> dict:
             options=SolverOptions(type="spectral"), neutralize_charge_density=True
         ),
         species=[
-            Element(
+            Species(
                 "e-",
                 name=name,
                 number_density=n * DENSITY,

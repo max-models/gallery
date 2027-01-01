@@ -72,9 +72,9 @@ def simulate(preset: str = "full") -> dict:
         OutputParams,
         SolverOptions,
         SolverParams,
+        Species,
         VlasovPoissonConfig,
     )
-    from picnic.particles.element import Element
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import COUPLED, instability_report
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
@@ -98,7 +98,7 @@ def simulate(preset: str = "full") -> dict:
             options=SolverOptions(type="spectral"), neutralize_charge_density=True
         ),
         species=[
-            Element(
+            Species(
                 "e-",
                 name="electrons",
                 number_density=DENSITY,
@@ -111,7 +111,7 @@ def simulate(preset: str = "full") -> dict:
                     jitter=1e-6,
                 ),
             ),
-            Element(
+            Species(
                 "H+",
                 name="ions",
                 mass=MASS * c.m_e,

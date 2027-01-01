@@ -107,9 +107,9 @@ def run(
         GridParams,
         MagneticFieldParams,
         SolverParams,
+        Species,
     )
     from picnic.particles.control_variate import ControlVariate
-    from picnic.particles.element import Element
     from plasma_params import Timing
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
     from plasma_params.loading import (
@@ -122,7 +122,7 @@ def run(
     box = RHO * np.array([LENGTH, 2 * np.pi / np.hypot(ky, K_PARALLEL)])
     tilt = np.arctan2(K_PARALLEL, ky)
     density = DensityPerturbation(A)
-    ions = Element(
+    ions = Species(
         "p+",
         name="ions",
         number_density=DENSITY,
