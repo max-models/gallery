@@ -106,7 +106,7 @@ def run(
         AdiabaticElectrons,
         GridParams,
         MagneticFieldParams,
-        SolverParams,
+        Solver,
         Species,
     )
     from picnic.particles.control_variate import ControlVariate
@@ -147,7 +147,7 @@ def run(
         species=[ions],
         field_bcs=FieldBCs(x=Periodic(), y=Periodic()),
         particle_bcs=ParticleBCs(x=ParticleBC.PERIODIC, y=ParticleBC.PERIODIC),
-        solver=SolverParams(neutralize_charge_density=True),
+        solver=Solver(neutralize_charge_density=True),
         magnetic_field=MagneticFieldParams(
             bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))
         ),

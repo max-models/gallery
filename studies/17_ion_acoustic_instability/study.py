@@ -88,8 +88,7 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
     from picnic.parameters import (
         GridParams,
         OutputParams,
-        SolverOptions,
-        SolverParams,
+        Solver,
         Species,
         VlasovPoissonConfig,
     )
@@ -119,9 +118,7 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
         ),
         bcs_field=FieldBCs(x=Periodic()),
         bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
-        solver=SolverParams(
-            options=SolverOptions(type="spectral"), neutralize_charge_density=True
-        ),
+        solver=Solver("spectral", neutralize_charge_density=True),
         species=[
             Species(
                 "e-",
