@@ -111,7 +111,7 @@ def run(
     )
     from picnic.particles.control_variate import ControlVariate
     from plasma_params import Timing
-    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.boundary import Periodic
     from plasma_params.loading import (
         DensityPerturbation,
         InitialLoading,
@@ -145,8 +145,8 @@ def run(
         ),
         Timing(dt=step / OMEGA, num_steps=steps),
         species=[ions],
-        field_bcs=FieldBCs(x=Periodic(), y=Periodic()),
-        particle_bcs=ParticleBCs(x=ParticleBC.PERIODIC, y=ParticleBC.PERIODIC),
+        field_bcs=Periodic(),
+        particle_bcs=Periodic(),
         solver=Solver(neutralize_charge_density=True),
         magnetic_field=MagneticFieldParams(
             bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))

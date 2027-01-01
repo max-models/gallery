@@ -124,7 +124,7 @@ def run(
     from picnic.particles.control_variate import ControlVariate
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import COUPLED, instability_report
-    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.boundary import Periodic
     from plasma_params.loading import DensityPerturbation, InitialLoading
     from plasma_params.rng import RandomParams
 
@@ -169,8 +169,8 @@ def run(
             upper_bound=length,
             domain_decomposition=False,
         ),
-        bcs_field=FieldBCs(x=Periodic()),
-        bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
+        bcs_field=Periodic(),
+        bcs_particles=Periodic(),
         solver=Solver("spectral", neutralize_charge_density=True),
         species=species,
         dt=dt / omega_pe,
