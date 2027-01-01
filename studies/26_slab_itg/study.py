@@ -155,7 +155,7 @@ def run(
             guiding_centres=("ions",),
             adiabatic_electrons=AdiabaticElectrons(
                 DENSITY,
-                TEMPERATURE,
+                f"{TEMPERATURE} eV",
                 density_perturbations=(density,),
                 zonal_response=zonal_response,
             ),
