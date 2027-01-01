@@ -88,11 +88,10 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
     from picnic.parameters import (
         GridParams,
         OutputParams,
-        SolverOptions,
-        SolverParams,
+        Solver,
+        Species,
         VlasovPoissonConfig,
     )
-    from picnic.particles.element import Element
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import COUPLED, instability_report
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
@@ -119,11 +118,9 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
         ),
         bcs_field=FieldBCs(x=Periodic()),
         bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
-        solver=SolverParams(
-            options=SolverOptions(type="spectral"), neutralize_charge_density=True
-        ),
+        solver=Solver("spectral", neutralize_charge_density=True),
         species=[
-            Element(
+            Species(
                 "e-",
                 name="electrons",
                 number_density=DENSITY,
@@ -136,7 +133,7 @@ def run(ratio: float, drift: float, markers: int, cells: int, time, seed: int) -
                     jitter=1e-6,
                 ),
             ),
-            Element(
+            Species(
                 "H+",
                 name="ions",
                 mass=MASS * c.m_e,

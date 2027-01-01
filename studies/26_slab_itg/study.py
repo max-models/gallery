@@ -106,10 +106,10 @@ def run(
         AdiabaticElectrons,
         GridParams,
         MagneticFieldParams,
-        SolverParams,
+        Solver,
+        Species,
     )
     from picnic.particles.control_variate import ControlVariate
-    from picnic.particles.element import Element
     from plasma_params import Timing
     from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
     from plasma_params.loading import (
@@ -122,7 +122,7 @@ def run(
     box = RHO * np.array([LENGTH, 2 * np.pi / np.hypot(ky, K_PARALLEL)])
     tilt = np.arctan2(K_PARALLEL, ky)
     density = DensityPerturbation(A)
-    ions = Element(
+    ions = Species(
         "p+",
         name="ions",
         number_density=DENSITY,
@@ -147,7 +147,7 @@ def run(
         species=[ions],
         field_bcs=FieldBCs(x=Periodic(), y=Periodic()),
         particle_bcs=ParticleBCs(x=ParticleBC.PERIODIC, y=ParticleBC.PERIODIC),
-        solver=SolverParams(neutralize_charge_density=True),
+        solver=Solver(neutralize_charge_density=True),
         magnetic_field=MagneticFieldParams(
             bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))
         ),
