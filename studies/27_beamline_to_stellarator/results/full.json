@@ -1,0 +1,138 @@
+{
+  "preset": "full",
+  "wall_seconds": 119.7,
+  "ran_at": "2027-01-01T11:16:24+00:00",
+  "python": "3.12.16",
+  "codes": {
+    "beamtracer": {
+      "version": "0.1.0",
+      "commit": "aeab962"
+    },
+    "fluidplasma": {
+      "version": "0.1.0",
+      "commit": "6181dc9"
+    },
+    "freeofcharge": {
+      "version": "0.1.0",
+      "commit": "e54e570"
+    },
+    "globalplasma": {
+      "version": "0.1.0",
+      "commit": "5024965"
+    },
+    "matplotlib": {
+      "version": "3.11.2"
+    },
+    "numpy": {
+      "version": "2.5.5"
+    },
+    "plasma-data": {
+      "version": "0.2.0",
+      "commit": "5336dcf"
+    },
+    "plasma-plots": {
+      "version": "0.4.1",
+      "commit": "12e89a2+dirty"
+    },
+    "plasmacoll": {
+      "version": "0.6.0",
+      "commit": "7f649d3"
+    },
+    "simgeometry": {
+      "version": "0.2.1",
+      "commit": "b122ae6"
+    }
+  },
+  "profile": [
+    {
+      "region": "fluidplasma.Fluid.steady_state",
+      "calls": 3,
+      "total": 16.59,
+      "mean": 5.529
+    },
+    {
+      "region": "fluidplasma.Fluid.newton",
+      "calls": 76,
+      "total": 16.58,
+      "mean": 0.2182
+    },
+    {
+      "region": "simgeometry.crossings",
+      "calls": 1008,
+      "total": 12.69,
+      "mean": 0.01259
+    },
+    {
+      "region": "beamtracer.run",
+      "calls": 1,
+      "total": 1.201,
+      "mean": 1.201
+    },
+    {
+      "region": "beamtracer.vlasov_iterate",
+      "calls": 1,
+      "total": 1.2,
+      "mean": 1.2
+    },
+    {
+      "region": "mpiparticles.boris_velocity",
+      "calls": 1005,
+      "total": 0.8089,
+      "mean": 0.0008049
+    },
+    {
+      "region": "beamtracer.field_solve",
+      "calls": 19,
+      "total": 0.5334,
+      "mean": 0.02807
+    },
+    {
+      "region": "beamtracer.trace",
+      "calls": 19,
+      "total": 0.4488,
+      "mean": 0.02362
+    },
+    {
+      "region": "cunumpy.PyccelCache.compile",
+      "calls": 5,
+      "total": 0.2802,
+      "mean": 0.05603
+    },
+    {
+      "region": "cunumpy.kernel.contains_polygon_2d",
+      "calls": 318,
+      "total": 0.272,
+      "mean": 0.0008554
+    },
+    {
+      "region": "cunumpy.kernel.boris_velocity",
+      "calls": 1005,
+      "total": 0.1754,
+      "mean": 0.0001745
+    },
+    {
+      "region": "beamtracer.trace_compiled",
+      "calls": 19,
+      "total": 0.1734,
+      "mean": 0.009129
+    },
+    {
+      "region": "cunumpy.kernel.trace_trajectories_2d",
+      "calls": 19,
+      "total": 0.1533,
+      "mean": 0.008067
+    },
+    {
+      "region": "globalplasma.GlobalModel.steady_state",
+      "calls": 1,
+      "total": 0.1367,
+      "mean": 0.1367
+    },
+    {
+      "region": "cunumpy.SegmentPlan.sum",
+      "calls": 55,
+      "total": 0.1278,
+      "mean": 0.002324
+    }
+  ]
+}

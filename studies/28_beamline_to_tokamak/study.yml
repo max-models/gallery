@@ -1,0 +1,27 @@
+# Read by gallery-tools without running the script (see the Adding a study guide).
+
+title: Beamline to tokamak
+category: Tokamak injection
+kind: example
+codes:
+- fluidplasma
+- globalplasma
+- beamtracer
+- plasmacoll
+- opencr
+- simgeometry
+- freeofcharge
+- plasma-data
+level: advanced
+summary: >-
+  A negative-ion beamline of 1 MeV deuterium from the RF driver of its source to the fast ions in a
+  tokamak of ITER's size, each stage computed by the codes, in one figure.
+docs_preset: full
+runtime: about 1 minute
+status: >-
+  The codes working together, not a verification and not ITER's injector. The plasma of the source
+  (in hydrogen) is not coupled to the extraction: the D- current density is an input. The accelerator
+  from 20 keV to 1 MeV is not computed, only the fall of the divergence with the energy. The rates and
+  cross sections are placeholders, the geometry is a stand-in, the plasma is a Solov'ev equilibrium,
+  and one of a source's 16 beamlet groups is followed. Ions reionized in the duct are not followed.
+front_figure: 1

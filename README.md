@@ -30,6 +30,8 @@ Site: <https://max-models.github.io/gallery/>
 | [PIC–beam-optics coupling](https://max-models.github.io/gallery/studies/pic-beam-optics-coupling/) | verification | picnic, beamtracer, plasma-plots |
 | [Ion anisotropy instabilities](https://max-models.github.io/gallery/studies/ion-anisotropy-instabilities/) | verification | picnic, plasma-plots |
 | [Slab ITG threshold](https://max-models.github.io/gallery/studies/slab-itg/) | verification | picnic, plasma-plots |
+| [Beamline to stellarator](https://max-models.github.io/gallery/studies/beamline-to-stellarator/) | example | fluidplasma, globalplasma, beamtracer, plasmacoll, simgeometry, freeofcharge, plasma-data |
+| [Beamline to tokamak](https://max-models.github.io/gallery/studies/beamline-to-tokamak/) | example | fluidplasma, globalplasma, beamtracer, plasmacoll, opencr, simgeometry, freeofcharge, plasma-data |
 
 ## Running a study
 

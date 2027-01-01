@@ -8,7 +8,11 @@ codes:
 - numpy
 - matplotlib
 - beamtracer
+- fluidplasma
 - freeofcharge
+- globalplasma
+- opencr
+- plasma-data
 - plasma-plots
 - slowcooker
 - plasma-carafe
