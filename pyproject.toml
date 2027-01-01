@@ -12,7 +12,9 @@ dependencies = [
   "gallery-tools @ git+https://github.com/max-models/gallery-tools@main",
   "beamtracer",
   "carafe",
+  "desc-opt",
   "freeofcharge",
+  "globalplasma",
   "gvec",
   "huggingface-hub",
   "jax",
@@ -21,7 +23,7 @@ dependencies = [
   "numpy",
   "opencr",
   "pandas",
-  "fluidplasma",
+  "fluidplasma[spatial]",
   "plasma-plots",
   "plasmacoll",
   "pyarrow",
@@ -49,8 +51,9 @@ ini_options.addopts = "-ra"
 [tool.uv.sources]
 beamtracer = { git = "https://github.com/max-models/beamtracer", branch = "devel" }
 freeofcharge = { git = "https://github.com/max-models/freeofcharge", branch = "devel" }
+globalplasma = { git = "https://github.com/max-models/globalplasma", branch = "devel" }
 opencr = { git = "https://github.com/max-models/opencr", branch = "devel" }
-fluidplasma = { git = "https://github.com/max-models/carafe", branch = "devel" }
+fluidplasma = { git = "https://github.com/max-models/fluidplasma", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 slowcooker = { git = "https://github.com/max-models/slowcooker", branch = "devel" }
 plasma-data = { git = "https://github.com/max-models/plasma-data", branch = "devel" }

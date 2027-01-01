@@ -1,0 +1,26 @@
+# Read by gallery-tools without running the script (see the Adding a study guide).
+
+title: Beamline to stellarator
+category: Stellarator transport
+kind: example
+codes:
+- fluidplasma
+- globalplasma
+- beamtracer
+- plasmacoll
+- simgeometry
+- freeofcharge
+- plasma-data
+level: advanced
+summary: >-
+  A positive-ion beamline of 55 keV hydrogen from the RF driver of its source to the fast ions in
+  W7-X, each stage computed by the codes and fed by the one before, in one figure.
+docs_preset: full
+runtime: about 2 minutes; the smoke preset about 30 seconds, most of it loading the W7-X equilibrium
+status: >-
+  The codes working together, not a verification and not W7-X's injector. The coupling is one way.
+  The rates of the source and the cross sections of the neutralizer are placeholders (of the size of
+  the data), the geometry of source, beamline and injector is a stand-in, the driver's plasma reaches
+  the grid without an expansion chamber, and the molecular ions are taken to break up completely in
+  the neutralizer. Ions reionized in the duct are not followed.
+front_figure: 1
