@@ -80,15 +80,15 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
     from picnic import Simulation
     from picnic.models.vlasov_poisson import VlasovPoisson
     from picnic.parameters import (
-        GridParams,
-        OutputParams,
+        Grid,
+        Output,
         Solver,
         Species,
         VlasovPoissonConfig,
     )
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import COUPLED, instability_report
-    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.boundary import Periodic
     from plasma_params.loading import InitialLoading
     from plasma_params.rng import RandomParams
 
@@ -99,15 +99,15 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
         time = 20.0 / root.imag
     dt = min(0.1, 0.05 / root.imag)
     config = VlasovPoissonConfig(
-        grid=GridParams(
+        grid=Grid(
             ndim=1,
             nvel=1,
             num_gridpoints=cells,
             upper_bound=length,
             domain_decomposition=False,
         ),
-        bcs_field=FieldBCs(x=Periodic()),
-        bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
+        bcs_field=Periodic(),
+        bcs_particles=Periodic(),
         solver=Solver("spectral", neutralize_charge_density=True),
         species=[
             Species(
@@ -133,7 +133,7 @@ def run(case: dict, markers: int, cells: int, time: float | None, seed: int) -> 
     sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / omega_pe,
-        output=OutputParams(every=10**9),
+        output=Output(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
     monitor.record(sim.engine)

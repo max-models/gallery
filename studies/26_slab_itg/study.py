@@ -104,14 +104,14 @@ def run(
     from picnic import DriftKinetic, Simulation
     from picnic.parameters import (
         AdiabaticElectrons,
-        GridParams,
-        MagneticFieldParams,
+        Grid,
+        MagneticField,
         Solver,
         Species,
     )
     from picnic.particles.control_variate import ControlVariate
     from plasma_params import Timing
-    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.boundary import Periodic
     from plasma_params.loading import (
         DensityPerturbation,
         InitialLoading,
@@ -136,7 +136,7 @@ def run(
         control_variate=ControlVariate(profile_axes=(0,)),
     )
     model = Simulation(
-        GridParams(
+        Grid(
             ndim=2,
             nvel=3,
             num_gridpoints=cells,
@@ -145,17 +145,17 @@ def run(
         ),
         Timing(dt=step / OMEGA, num_steps=steps),
         species=[ions],
-        field_bcs=FieldBCs(x=Periodic(), y=Periodic()),
-        particle_bcs=ParticleBCs(x=ParticleBC.PERIODIC, y=ParticleBC.PERIODIC),
+        field_bcs=Periodic(),
+        particle_bcs=Periodic(),
         solver=Solver(neutralize_charge_density=True),
-        magnetic_field=MagneticFieldParams(
+        magnetic_field=MagneticField(
             bx="0", by=str(FIELD * np.sin(tilt)), bz=str(FIELD * np.cos(tilt))
         ),
         model=DriftKinetic(
             guiding_centres=("ions",),
             adiabatic_electrons=AdiabaticElectrons(
                 DENSITY,
-                TEMPERATURE,
+                f"{TEMPERATURE} eV",
                 density_perturbations=(density,),
                 zonal_response=zonal_response,
             ),

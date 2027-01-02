@@ -67,16 +67,16 @@ def simulate(preset: str = "full") -> dict:
     from picnic import Simulation
     from picnic.models.vlasov_poisson import VlasovPoisson
     from picnic.parameters import (
-        GridParams,
-        MagneticFieldParams,
-        OutputParams,
+        Grid,
+        MagneticField,
+        Output,
         Solver,
         Species,
         VlasovPoissonConfig,
     )
     from picnic.post_processing import InstabilityMonitor
     from plasma_data.analysis.instabilities import COUPLED, instability_report
-    from plasma_params.boundary import FieldBCs, ParticleBC, ParticleBCs, Periodic
+    from plasma_params.boundary import Periodic
     from plasma_params.loading import InitialLoading
     from plasma_params.rng import RandomParams
 
@@ -84,15 +84,15 @@ def simulate(preset: str = "full") -> dict:
     markers, dt = sizes["markers"], 0.1
     weight = DENSITY * LENGTH / markers
     config = VlasovPoissonConfig(
-        grid=GridParams(
+        grid=Grid(
             ndim=1,
             nvel=3,
             num_gridpoints=sizes["cells"],
             upper_bound=LENGTH,
             domain_decomposition=False,
         ),
-        bcs_field=FieldBCs(x=Periodic()),
-        bcs_particles=ParticleBCs(x=ParticleBC.PERIODIC),
+        bcs_field=Periodic(),
+        bcs_particles=Periodic(),
         solver=Solver("spectral", neutralize_charge_density=True),
         species=[
             Species(
@@ -123,7 +123,7 @@ def simulate(preset: str = "full") -> dict:
                 ),
             ),
         ],
-        magnetic_field=MagneticFieldParams(bz=FIELD),
+        magnetic_field=MagneticField(bz=FIELD),
         dt=dt / OMEGA_PE,
         random=RandomParams(seed=0),
     )
@@ -131,7 +131,7 @@ def simulate(preset: str = "full") -> dict:
     sim = Simulation.from_engine(
         VlasovPoisson(config),
         t_end=steps * dt / OMEGA_PE,
-        output=OutputParams(every=10**9),
+        output=Output(every=10**9),
     )
     monitor = InstabilityMonitor(samples=4000)
     monitor.record(sim.engine)

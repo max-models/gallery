@@ -98,7 +98,7 @@ def run(case: str, markers: int, cells: int, time: float) -> dict:
     """One hybrid run: the amplitude of the seeded wave [B0] against Omega_i t."""
     from picnic import Hybrid, Simulation
     from picnic.parameters import (
-        GridParams,
+        Grid,
         InitialLoading,
         PolytropicElectrons,
         Species,
@@ -125,7 +125,7 @@ def run(case: str, markers: int, cells: int, time: float) -> dict:
         )
     seed = SEED * FIELD
     model = Simulation(
-        GridParams(ndim=1, num_gridpoints=cells, upper_bound=2 * np.pi / k),
+        Grid(ndim=1, num_gridpoints=cells, upper_bound=2 * np.pi / k),
         Timing(dt=0.05 / OMEGA, num_steps=steps),
         species=ions,
         # By + i sense Bz ~ exp(i k x): rotating with the ions (left) or electrons
